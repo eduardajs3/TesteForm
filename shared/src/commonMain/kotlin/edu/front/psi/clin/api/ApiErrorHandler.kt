@@ -24,9 +24,16 @@ internal suspend fun HttpResponse.lancarErroSeNecessario() {
     val endpoint = "${request.method.value} ${request.url.encodedPath}"
     val autenticacao = if (bearerPresente) "Bearer enviado" else "Bearer ausente"
     val detalheApi = mensagemDeErroApi(bodyAsText())
+    val ehRotaLogin = request.url.encodedPath.contains("login", ignoreCase = true) ||
+        request.url.encodedPath.contains("auth", ignoreCase = true)
 
     val mensagemAmigavel = when (status.value) {
-        401 -> "Sua sessão expirou ou você não está autenticado. Faça login novamente."
+        401 -> when {
+            ehRotaLogin || !bearerPresente ->
+                detalheApi.takeIf { it != MENSAGEM_ERRO_PADRAO } ?: "E-mail ou senha inválidos."
+            else ->
+                "Sua sessão expirou. Faça login novamente."
+        }
         403 -> "Você não tem permissão para realizar esta ação."
         else -> detalheApi.takeIf { it != MENSAGEM_ERRO_PADRAO } ?: MENSAGEM_ERRO_PADRAO
     }

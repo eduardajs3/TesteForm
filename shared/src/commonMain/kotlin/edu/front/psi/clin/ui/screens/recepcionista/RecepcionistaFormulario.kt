@@ -79,6 +79,15 @@ fun RecepcionistaFormulario(
                 errorMessage = if (!isEdicao && vm.senha.temErro.value) "Campo obrigatório" else null
             )
 
+            CampoTextoPadrao(
+                value = vm.setor.valor.value,
+                onValueChange = { vm.setor.definir(it) },
+                label = "Setor",
+                obrigatorio = true,
+                isError = vm.setor.temErro.value,
+                errorMessage = if (vm.setor.temErro.value) "Campo obrigatório" else null
+            )
+
             CampoDropdownPadrao(
                 label = "Status",
                 valorSelecionado = statusExibicao,
@@ -89,15 +98,6 @@ fun RecepcionistaFormulario(
                 },
                 isError = vm.ativo.temErro.value,
                 errorMessage = if (vm.ativo.temErro.value) "Campo obrigatório" else null
-            )
-
-            CampoTextoPadrao(
-                value = vm.setor.valor.value,
-                onValueChange = { vm.setor.definir(it) },
-                label = "Setor",
-                obrigatorio = true,
-                isError = vm.setor.temErro.value,
-                errorMessage = if (vm.setor.temErro.value) "Campo obrigatório" else null
             )
 
             BotoesAcaoFormulario(

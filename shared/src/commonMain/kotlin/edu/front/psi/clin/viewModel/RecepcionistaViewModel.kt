@@ -1,7 +1,7 @@
 package edu.front.psi.clin.ui.viewmodel
 
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,10 +26,11 @@ class RecepcionistaViewModel(
     private val httpClient = httpClientManager()
     private val recepcionistaApi = RecepcionistaAPI(httpClient)
 
-    private val _recepcionistas = MutableStateFlow<List<Recepcionista>>(listOf())
+    private val _recepcionistas = MutableStateFlow<List<Recepcionista>>(emptyList())
 
     private val _filtro = MutableStateFlow("")
     val filtro = _filtro.asStateFlow()
+
     var salvando by mutableStateOf(false)
         private set
 
@@ -38,7 +39,6 @@ class RecepcionistaViewModel(
             viewModelScope.launch {
                 try {
                     _recepcionistas.value = recepcionistaApi.carregar()
-                    println("Recepcionistas carregadas no init: ${_recepcionistas.value}")
                 } catch (e: Exception) {
                     mandarMensagem(e.mensagemParaUsuario("Erro ao carregar recepcionistas do servidor"))
                 }
@@ -56,8 +56,8 @@ class RecepcionistaViewModel(
         } else {
             recepcionistas.filter {
                 it.nome.contains(filtro, ignoreCase = true) ||
-                it.cpf.contains(filtro, ignoreCase = true) ||
-                it.setor.contains(filtro, ignoreCase = true)
+                    it.cpf.contains(filtro, ignoreCase = true) ||
+                    it.setor.contains(filtro, ignoreCase = true)
             }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -75,22 +75,21 @@ class RecepcionistaViewModel(
     )
     val telefone = CampoValidado(formatador = { MaskUtils.aplicarMascaraTelefone(it) })
     val senha = CampoValidado()
-    val ativo = CampoValidado("true")
     val setor = CampoValidado()
-    val mensagem = mutableStateOf("")
+    val ativo = CampoValidado("true")
 
     fun salvar() {
         if (salvando) return
+
         val v1 = nome.validar()
         val v2 = cpf.validar()
         val v3 = email.validar()
         val v4 = telefone.validar()
         val v5 = id.value.isNotEmpty() || senha.validar()
-        val v6 = ativo.validar()
-        val v7 = setor.validar()
+        val v6 = setor.validar()
+        val v7 = ativo.validar()
 
         if (!(v1 && v2 && v3 && v4 && v5 && v6 && v7)) {
-            mensagem.value = "Preencha todos os campos obrigatórios."
             mandarMensagem("Preencha todos os campos obrigatórios.")
             return
         }
@@ -99,7 +98,8 @@ class RecepcionistaViewModel(
             salvando = true
             try {
                 val idAtual = id.value.toLongOrNull()
-                val dadosAtuais = _recepcionistas.value.firstOrNull { it.id == idAtual }
+                val registroAtual = _recepcionistas.value.firstOrNull { it.id == idAtual }
+
                 val recepcionista = Recepcionista(
                     id = idAtual,
                     nome = nome.valor.value,
@@ -107,10 +107,10 @@ class RecepcionistaViewModel(
                     email = email.valor.value,
                     telefone = telefone.valor.value,
                     senha = senha.valor.value.takeIf { it.isNotEmpty() },
-                    ativo = ativo.valor.value.toBooleanStrictOrNull() ?: true,
-                    dataCadastro = dadosAtuais?.dataCadastro,
                     setor = setor.valor.value,
-                    role = dadosAtuais?.role
+                    ativo = ativo.valor.value.toBooleanStrictOrNull() ?: true,
+                    dataCadastro = registroAtual?.dataCadastro,
+                    role = registroAtual?.role
                 )
 
                 if (id.value.isEmpty()) {
@@ -120,28 +120,23 @@ class RecepcionistaViewModel(
                     recepcionistaApi.atualizar(idNumber, recepcionista)
                 }
 
-
                 _recepcionistas.value = recepcionistaApi.carregar()
-                println("Recepcionistas após salvar: ${_recepcionistas.value}")
 
                 val mensagemSucesso = if (id.value.isEmpty()) {
                     "Recepcionista salva com sucesso!"
                 } else {
                     "Recepcionista atualizada com sucesso!"
                 }
-                mensagem.value = mensagemSucesso
+
                 mandarMensagem(mensagemSucesso)
                 limparCampos()
 
                 backStack.clear()
                 backStack.add(RecepcionistaRotas.Listagem)
-
             } catch (e: Exception) {
-                val mensagemErro = e.mensagemParaUsuario("Erro ao salvar")
-                mensagem.value = mensagemErro
-                mandarMensagem(mensagemErro)
-            }finally {
-                salvando = false 
+                mandarMensagem(e.mensagemParaUsuario("Erro ao salvar"))
+            } finally {
+                salvando = false
             }
         }
     }
@@ -151,7 +146,6 @@ class RecepcionistaViewModel(
             try {
                 recepcionistaApi.apagar(recepcionista)
                 _recepcionistas.value = recepcionistaApi.carregar()
-                println("Recepcionistas após apagar: ${_recepcionistas.value}")
                 mandarMensagem("Recepcionista apagada com sucesso!")
             } catch (e: Exception) {
                 mandarMensagem(e.mensagemParaUsuario("Erro ao apagar"))
@@ -165,22 +159,21 @@ class RecepcionistaViewModel(
         }
         id.value = ""
         limparCampos()
-        mensagem.value = ""
     }
 
     fun editar(recepcionista: Recepcionista) {
         if (backStack.lastOrNull() != RecepcionistaRotas.Formulario) {
             backStack.add(RecepcionistaRotas.Formulario)
         }
-        id.value = recepcionista.id.toString()
+        id.value = recepcionista.id?.toString() ?: ""
+        limparCampos()
         nome.definir(recepcionista.nome)
         cpf.definir(recepcionista.cpf)
         email.definir(recepcionista.email)
         telefone.definir(recepcionista.telefone)
-        senha.definir(recepcionista.senha ?: "")
-        ativo.definir(recepcionista.ativo.toString())
+        senha.definir("")
         setor.definir(recepcionista.setor)
-        mensagem.value = ""
+        ativo.definir(recepcionista.ativo.toString())
     }
 
     fun limparCampos() {
@@ -189,8 +182,7 @@ class RecepcionistaViewModel(
         email.limpar()
         telefone.limpar()
         senha.limpar()
-        ativo.definir("true")
         setor.limpar()
-        mensagem.value = "Campos limpos."
+        ativo.definir("true")
     }
 }

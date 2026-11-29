@@ -56,29 +56,29 @@ fun FuncionarioListagem(
             onApagar = { funcionario ->
                 funcionarioParaExcluir.value = funcionario
             },
-            textoCompacto = { funcionario -> funcionario.nome.orEmpty() },
+            textoCompacto = { funcionario -> funcionario.nome },
             placeholderPesquisa = "Buscar por nome, CPF, e-mail ou role..."
         ) { funcionario ->
-            val isAtivo = funcionario.ativo == true
+            val isAtivo = funcionario.ativo
 
             CelulaTabelaTexto(
-                text = funcionario.nome.orEmpty(),
+                text = funcionario.nome,
                 weight = 1.5f,
                 isBold = true
             )
             CelulaTabelaTexto(
-                text = funcionario.cpf.orEmpty(),
+                text = funcionario.cpf,
                 weight = 1.2f
             )
             CelulaTabelaTexto(
-                text = funcionario.telefone.orEmpty(),
+                text = funcionario.telefone,
                 weight = 1.1f
             )
             CelulaTabelaTexto(
-                text = funcionario.email.orEmpty(),
+                text = funcionario.email,
                 weight = 1.6f
             )
-            
+
             Box(modifier = Modifier.weight(0.8f)) {
                 BadgeStatus(
                     texto = if (isAtivo) "Ativo" else "Inativo",
@@ -88,16 +88,16 @@ fun FuncionarioListagem(
         }
 
         funcionarioSelecionado.value?.let { funcionario ->
-            val isAtivo = funcionario.ativo == true
+            val isAtivo = funcionario.ativo
             ModalDetalhesBase(
                 titulo = "Detalhes do Funcionário",
                 onDismiss = { funcionarioSelecionado.value = null },
                 conteudo = {
-                    ItemDetalhe(rotulo = "Nome completo", valor = funcionario.nome.orEmpty())
+                    ItemDetalhe(rotulo = "Nome completo", valor = funcionario.nome)
                     ItemDetalhe(rotulo = "Role", valor = funcionario.role ?: "Não informada")
-                    ItemDetalhe(rotulo = "CPF", valor = funcionario.cpf.orEmpty())
-                    ItemDetalhe(rotulo = "E-mail", valor = funcionario.email.orEmpty())
-                    ItemDetalhe(rotulo = "Telefone", valor = funcionario.telefone.orEmpty())
+                    ItemDetalhe(rotulo = "CPF", valor = funcionario.cpf)
+                    ItemDetalhe(rotulo = "E-mail", valor = funcionario.email)
+                    ItemDetalhe(rotulo = "Telefone", valor = funcionario.telefone)
                     ItemDetalhe(
                         rotulo = "Data de cadastro",
                         valor = formatarDataIsoParaBrasileira(funcionario.dataCadastro.orEmpty())

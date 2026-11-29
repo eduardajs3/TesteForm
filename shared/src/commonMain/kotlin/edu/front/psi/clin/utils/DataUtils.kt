@@ -1,5 +1,9 @@
 package edu.front.psi.clin.utils
 
+fun String.dataIsoParte(): String = substringBefore('T')
+
+fun String.horaCurtaIsoParte(): String = substringAfter('T', "").take(5)
+
 fun formatarDataBrasileiraParaIso(data: String): String {
     val partes = data.split("/")
     return if (partes.size == 3) {

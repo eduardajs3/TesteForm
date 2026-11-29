@@ -42,9 +42,9 @@ class FuncionarioViewModel(
             funcionarios
         } else {
             funcionarios.filter {
-                it.nome.orEmpty().contains(filtro, ignoreCase = true) ||
-                    it.cpf.orEmpty().contains(filtro, ignoreCase = true) ||
-                    it.email.orEmpty().contains(filtro, ignoreCase = true) ||
+                it.nome.contains(filtro, ignoreCase = true) ||
+                    it.cpf.contains(filtro, ignoreCase = true) ||
+                    it.email.contains(filtro, ignoreCase = true) ||
                     it.role.orEmpty().contains(filtro, ignoreCase = true)
             }
         }
@@ -168,12 +168,12 @@ class FuncionarioViewModel(
             backStack.add(FuncionarioRotas.Formulario)
         }
         id.value = funcionario.id?.toString() ?: ""
-        nome.definir(funcionario.nome.orEmpty())
-        cpf.definir(funcionario.cpf.orEmpty())
-        email.definir(funcionario.email.orEmpty())
-        telefone.definir(funcionario.telefone.orEmpty())
+        nome.definir(funcionario.nome)
+        cpf.definir(funcionario.cpf)
+        email.definir(funcionario.email)
+        telefone.definir(funcionario.telefone)
         senha.definir("")
-        ativo.definir((funcionario.ativo ?: true).toString())
+        ativo.definir(funcionario.ativo.toString())
         roleOriginal.value = funcionario.role
     }
 

@@ -27,7 +27,6 @@ fun RecepcionistaListagem(
     val lista = vm.recepcionistasFiltrados.collectAsState()
     val filtro = vm.filtro.collectAsState()
     val recepcionistaSelecionada = remember { mutableStateOf<Recepcionista?>(null) }
-
     val recepcionistaParaExcluir = remember { mutableStateOf<Recepcionista?>(null) }
 
     val colunas = listOf(
@@ -102,7 +101,7 @@ fun RecepcionistaListagem(
                     )
                     ItemDetalhe(
                         rotulo = "Status",
-                        valor = if (isAtivo) "Ativo" else "Inativo",
+                        valor = if (isAtivo) "Ativo" else "Inativo"
                     )
                 }
             )
