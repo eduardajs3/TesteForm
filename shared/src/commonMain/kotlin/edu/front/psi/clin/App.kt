@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.psiclin.front.ui.screens.auth.LoginScreen
+import com.psiclin.front.ui.screens.auth.RegistroScreen
 import edu.front.psi.clin.navigation.AgendaRotas
 import edu.front.psi.clin.navigation.EvolucaoClinicaRotas
 import edu.front.psi.clin.navigation.ProntuarioRotas
@@ -66,13 +67,25 @@ fun App() {
     )
 
     if (!principalVm.autenticado) {
+        var telaAuth by remember { mutableStateOf<Route>(Route.Login) }
         PsiClinTheme {
-            LoginScreen(
-                onNavigate = principalVm::definirRotaRaiz,
-                onLogin = principalVm::login,
-                isLoading = principalVm.autenticando,
-                errorMessage = principalVm.erroLogin
-            )
+            when (telaAuth) {
+                Route.Registro -> RegistroScreen(
+                    onNavigate = { rota -> telaAuth = rota }
+                )
+                else -> LoginScreen(
+                    onNavigate = { rota ->
+                        if (rota == Route.Registro) {
+                            telaAuth = Route.Registro
+                        } else {
+                            principalVm.definirRotaRaiz(rota)
+                        }
+                    },
+                    onLogin = principalVm::login,
+                    isLoading = principalVm.autenticando,
+                    errorMessage = principalVm.erroLogin
+                )
+            }
         }
         return
     }
@@ -285,7 +298,7 @@ fun App() {
                         PagamentoScreen(
                             innerPadding = contentPadding,
                             vm = pagamentoVm,
-                            onVoltarModulo = principalVm::voltar                                    
+                            onVoltarModulo = principalVm::voltar
                         )
                     }
 
@@ -317,7 +330,7 @@ fun App() {
                         TipoAtendimentoScreen(
                             innerPadding = contentPadding,
                             vm = tipoVm,
-                            onVoltarModulo = principalVm::voltar    
+                            onVoltarModulo = principalVm::voltar
                         )
                     }
 
@@ -325,7 +338,7 @@ fun App() {
                         BloqueioAgendaScreen(
                             innerPadding = contentPadding,
                             vm = bloqueioVm,
-                            onVoltarModulo = principalVm::voltar    
+                            onVoltarModulo = principalVm::voltar
                         )
                     }
 
@@ -351,15 +364,15 @@ fun App() {
                         RecepcionistaScreen(
                             innerPadding = contentPadding,
                             vm = recepcionistaVm,
-                            onVoltarModulo = principalVm::voltar    
+                            onVoltarModulo = principalVm::voltar
                         )
                     }
 
                     entry<Route.Funcionario> {
                         FuncionarioScreen(
                             innerPadding = contentPadding,
-                            vm = funcionarioVm, 
-                            onVoltarModulo = principalVm::voltar            
+                            vm = funcionarioVm,
+                            onVoltarModulo = principalVm::voltar
                         )
                     }
 
@@ -374,7 +387,7 @@ fun App() {
                     entry<Route.Agenda> {
                         AgendaScreen(
                             innerPadding = contentPadding,
-                            vm = agendaVm,                                                                              
+                            vm = agendaVm,
                             onVoltarModulo = principalVm::voltar
                         )
                     }

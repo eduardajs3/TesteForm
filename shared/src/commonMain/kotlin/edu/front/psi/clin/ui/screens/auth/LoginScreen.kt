@@ -4,22 +4,24 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-
 import edu.front.psi.clin.navigation.Route
+import edu.front.psi.clin.ui.componentes.BotaoPadrao
 import edu.front.psi.clin.ui.componentes.auth.AuthLayout
 import edu.front.psi.clin.ui.componentes.auth.AuthTextField
-import edu.front.psi.clin.ui.componentes.BotaoPadrao
 import edu.front.psi.clin.ui.theme.Branco
 import edu.front.psi.clin.ui.theme.TextoPrincipal
 import edu.front.psi.clin.ui.theme.TextoSecundario
 import edu.front.psi.clin.ui.theme.VerdeClinica
+import frontpsiclinic.shared.generated.resources.Res
+import frontpsiclinic.shared.generated.resources.visibility
+import frontpsiclinic.shared.generated.resources.visibility_off
 import org.jetbrains.compose.resources.painterResource
-import frontpsiclinic.shared.generated.resources.*
 
 @Composable
 fun LoginScreen(
@@ -102,5 +104,27 @@ fun LoginScreen(
                 .height(56.dp)
         )
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Não tem uma conta? ",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextoSecundario
+            )
+            Text(
+                text = "Registre-se",
+                modifier = Modifier.clickable {
+                    onNavigate(Route.Registro)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = VerdeClinica
+            )
+        }
     }
 }

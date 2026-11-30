@@ -10,29 +10,41 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-
 import edu.front.psi.clin.navigation.Route
+import edu.front.psi.clin.ui.componentes.BotaoPadrao
 import edu.front.psi.clin.ui.componentes.auth.AuthLayout
 import edu.front.psi.clin.ui.componentes.auth.AuthTextField
-import edu.front.psi.clin.ui.componentes.BotaoPadrao
 import edu.front.psi.clin.ui.theme.Branco
 import edu.front.psi.clin.ui.theme.TextoPrincipal
 import edu.front.psi.clin.ui.theme.TextoSecundario
 import edu.front.psi.clin.ui.theme.VerdeClinica
+import frontpsiclinic.shared.generated.resources.Res
+import frontpsiclinic.shared.generated.resources.visibility
+import frontpsiclinic.shared.generated.resources.visibility_off
 import org.jetbrains.compose.resources.painterResource
-import frontpsiclinic.shared.generated.resources.*
 
 @Composable
 fun RegistroScreen(
-    onNavigate: (Route) -> Unit
+    onNavigate: (Route) -> Unit,
+    onRegistrar: (nome: String, email: String, senha: String) -> Unit = { _, _, _ ->
+        onNavigate(Route.Login)
+    },
+    isLoading: Boolean = false,
+    errorMessage: String? = null
 ) {
     var nome by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var senha by remember { mutableStateOf("") }
     var confirmarSenha by remember { mutableStateOf("") }
-    
+
     var senhaVisivel by remember { mutableStateOf(false) }
     var confirmarSenhaVisivel by remember { mutableStateOf(false) }
+
+    val senhasDiferentes = confirmarSenha.isNotEmpty() && senha != confirmarSenha
+    val formularioValido = nome.isNotBlank() &&
+        email.isNotBlank() &&
+        senha.isNotBlank() &&
+        senha == confirmarSenha
 
     AuthLayout {
         Text(
@@ -111,13 +123,29 @@ fun RegistroScreen(
             }
         )
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+
+        val erroExibido = if (senhasDiferentes) {
+            "As senhas não coincidem."
+        } else {
+            errorMessage
+        }
+
+        erroExibido?.let { erro ->
+            Text(
+                text = erro,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
 
         BotaoPadrao(
-            texto = "Registrar",
+            texto = if (isLoading) "Registrando..." else "Registrar",
             onClick = {
-                onNavigate(Route.Login)
+                onRegistrar(nome.trim(), email.trim(), senha)
             },
+            enabled = !isLoading && formularioValido,
             containerColor = VerdeClinica,
             contentColor = Branco,
             modifier = Modifier

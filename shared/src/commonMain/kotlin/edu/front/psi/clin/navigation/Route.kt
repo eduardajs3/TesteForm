@@ -10,6 +10,9 @@ sealed interface Route : NavKey {
     data object Login : Route
 
     @Serializable
+    data object Registro : Route
+
+    @Serializable
     data object Dashboard : Route
 
     @Serializable
