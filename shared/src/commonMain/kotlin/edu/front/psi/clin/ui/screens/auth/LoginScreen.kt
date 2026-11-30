@@ -11,8 +11,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
 import edu.front.psi.clin.navigation.Route
-import edu.front.psi.clin.ui.componentes.AuthLayout
-import edu.front.psi.clin.ui.componentes.AuthTextField
+import edu.front.psi.clin.ui.componentes.auth.AuthLayout
+import edu.front.psi.clin.ui.componentes.auth.AuthTextField
 import edu.front.psi.clin.ui.componentes.BotaoPadrao
 import edu.front.psi.clin.ui.theme.Branco
 import edu.front.psi.clin.ui.theme.TextoPrincipal

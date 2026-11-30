@@ -9,10 +9,17 @@ import androidx.navigation3.runtime.NavBackStack
 import edu.front.psi.clin.api.*
 import edu.front.psi.clin.model.*
 import edu.front.psi.clin.model.enums.AgendaStatus
+import edu.front.psi.clin.model.enums.DiaSemana
 import edu.front.psi.clin.navigation.AgendaRotas
 import edu.front.psi.clin.ui.componentes.CampoValidado
 import edu.front.psi.clin.utils.MaskUtils
+import edu.front.psi.clin.utils.dataIsoParte
+import edu.front.psi.clin.utils.duracaoEmMinutos
 import edu.front.psi.clin.utils.formatarDataIsoParaBrasileira
+import edu.front.psi.clin.utils.formatarHora
+import edu.front.psi.clin.utils.horaCurtaIsoParte
+import edu.front.psi.clin.utils.horaEmMinutos
+import edu.front.psi.clin.utils.toLocalDateOrNull
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -44,6 +51,7 @@ class AgendaViewModel(
 
     private val _agendamentos = MutableStateFlow<List<Agenda>>(emptyList())
     val agendamentos = _agendamentos.asStateFlow()
+
     private val _filtro = MutableStateFlow("")
     val filtro = _filtro.asStateFlow()
 
@@ -64,14 +72,16 @@ class AgendaViewModel(
 
     private val _horariosDisponiveis = MutableStateFlow<List<HorarioDisponivel>>(emptyList())
     val horariosDisponiveis = _horariosDisponiveis.asStateFlow()
+
     private val _bloqueios = MutableStateFlow<List<BloqueioAgenda>>(emptyList())
 
     private val _psicologoFiltro = MutableStateFlow("Todos")
     val psicologoFiltro = _psicologoFiltro.asStateFlow()
 
-    private var carregamentoDadosFormulario: Job? = null
     private val _statusFiltro = MutableStateFlow("Todos")
     val statusFiltro = _statusFiltro.asStateFlow()
+
+    private var carregamentoDadosFormulario: Job? = null
 
     var salvando by mutableStateOf(false)
         private set
@@ -103,18 +113,18 @@ class AgendaViewModel(
     fun carregarDadosFormulario() {
         if (carregamentoDadosFormulario?.isActive == true) return
 
-        viewModelScope.launch {
+        carregamentoDadosFormulario = viewModelScope.launch {
             try {
                 _agendamentos.value = agendaApi.carregar()
                 val pacientesAtualizados = pacienteApi.carregar()
                 _pacientes.value = pacientesAtualizados
                 if (
                     id.value.isEmpty() &&
-                    pacienteId.value != null &&
-                    pacientesAtualizados.none { it.id == pacienteId.value && it.ativo }
+                    pacienteId != null &&
+                    pacientesAtualizados.none { it.id == pacienteId && it.ativo }
                 ) {
-                    pacienteId.value = null
-                    pacienteIdValidado.limpar()
+                    pacienteId = null
+                    erroPaciente = false
                 }
                 _psicologos.value = psicologoApi.carregar()
                 _salas.value = salaApi.carregar()
@@ -127,7 +137,7 @@ class AgendaViewModel(
             } finally {
                 carregamentoDadosFormulario = null
             }
-        }.also { carregamentoDadosFormulario = it }
+        }
     }
 
     fun atualizarFiltro(novoFiltro: String) {
@@ -140,7 +150,6 @@ class AgendaViewModel(
         _psicologoFiltro,
         _statusFiltro
     ) { agendamentos, filtro, psicologoFiltro, statusFiltro ->
-
         agendamentos.filter { item ->
             val filtroTexto =
                 filtro.isBlank() ||
@@ -172,17 +181,27 @@ class AgendaViewModel(
     )
 
     val id = mutableStateOf("")
-    val pacienteId = mutableStateOf<Long?>(null)
-    val psicologoId = mutableStateOf<Long?>(null)
-    val salaId = mutableStateOf<Long?>(null)
-    val tipoAtendimentoId = mutableStateOf<Long?>(null)
-    val convenioId = mutableStateOf<Long?>(null)
+    var pacienteId by mutableStateOf<Long?>(null)
+        private set
+    var psicologoId by mutableStateOf<Long?>(null)
+        private set
+    var salaId by mutableStateOf<Long?>(null)
+        private set
+    var tipoAtendimentoId by mutableStateOf<Long?>(null)
+        private set
+    var convenioId by mutableStateOf<Long?>(null)
+        private set
 
-    val pacienteIdValidado = CampoValidado()
-    val psicologoIdValidado = CampoValidado()
-    val salaIdValidado = CampoValidado()
-    val tipoAtendimentoIdValidado = CampoValidado()
-    val convenioIdValidado = CampoValidado()
+    var erroPaciente by mutableStateOf(false)
+        private set
+    var erroPsicologo by mutableStateOf(false)
+        private set
+    var erroSala by mutableStateOf(false)
+        private set
+    var erroTipoAtendimento by mutableStateOf(false)
+        private set
+    var erroConvenio by mutableStateOf(false)
+        private set
 
     val dataAtendimento = CampoValidado()
     val horaInicio = CampoValidado(formatador = { MaskUtils.aplicarMascaraHora(it) })
@@ -192,13 +211,43 @@ class AgendaViewModel(
     val observacoes = CampoValidado()
     val ativo = CampoValidado("true")
 
-    fun validarDadosAtendimento(): Boolean {
-        val v1 = pacienteIdValidado.validar()
-        val v2 = psicologoIdValidado.validar()
-        val v3 = tipoAtendimentoIdValidado.validar()
-        val v4 = convenioIdValidado.validar()
+    fun selecionarPaciente(idSelecionado: Long?) {
+        pacienteId = idSelecionado
+        erroPaciente = idSelecionado == null
+    }
 
-        if (!(v1 && v2 && v3 && v4)) {
+    fun selecionarPsicologo(idSelecionado: Long?) {
+        psicologoId = idSelecionado
+        erroPsicologo = idSelecionado == null
+    }
+
+    fun selecionarTipoAtendimento(idSelecionado: Long?) {
+        tipoAtendimentoId = idSelecionado
+        erroTipoAtendimento = idSelecionado == null
+    }
+
+    fun selecionarConvenio(idSelecionado: Long?) {
+        convenioId = idSelecionado
+        erroConvenio = idSelecionado == null
+    }
+
+    fun selecionarSala(idSelecionado: Long?) {
+        salaId = idSelecionado
+        erroSala = idSelecionado == null
+    }
+
+    fun limparSelecaoSala() {
+        salaId = null
+        erroSala = false
+    }
+
+    fun validarDadosAtendimento(): Boolean {
+        erroPaciente = pacienteId == null
+        erroPsicologo = psicologoId == null
+        erroTipoAtendimento = tipoAtendimentoId == null
+        erroConvenio = convenioId == null
+
+        if (erroPaciente || erroPsicologo || erroTipoAtendimento || erroConvenio) {
             mandarMensagem("Preencha todos os campos obrigatórios.")
             return false
         }
@@ -240,21 +289,23 @@ class AgendaViewModel(
         horarioSelecionado: HorarioAgendamento?
     ): Boolean {
         val v1 = horarioSelecionado != null
-        val salaSelecionadaDisponivel = salasDisponiveis.any { it.id == salaId.value }
+        val salaSelecionadaDisponivel = salasDisponiveis.any { it.id == salaId }
 
         if (!v1) {
             mandarMensagem("Este horário não está mais disponível. Selecione outro.")
             return false
         }
         if (salasDisponiveis.isEmpty()) {
+            erroSala = false
             mandarMensagem("Não há sala disponível. Escolha outra data e horário.")
             return false
         }
         if (!salaSelecionadaDisponivel) {
-            salaIdValidado.validar()
+            erroSala = true
             mandarMensagem("Selecione uma sala disponível para continuar.")
             return false
         }
+        erroSala = false
         return true
     }
 
@@ -280,8 +331,8 @@ class AgendaViewModel(
             .filter { data -> buscarHorariosDisponiveis(data, psicologoId, tipoAtendimentoId).isNotEmpty() }
         val dataAtual = agendaEmEdicao()
             ?.dataHoraInicio
-            ?.substringBefore('T')
-            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.dataIsoParte()
+            ?.toLocalDateOrNull()
         return (datas + listOfNotNull(dataAtual)).distinct().sorted()
     }
 
@@ -290,15 +341,15 @@ class AgendaViewModel(
         psicologoId: Long,
         tipoAtendimentoId: Long
     ): List<HorarioAgendamento> {
-        val diaSemana = when (data.dayOfWeek.ordinal + 1) {
-            1 -> "SEGUNDA"
-            2 -> "TERCA"
-            3 -> "QUARTA"
-            4 -> "QUINTA"
-            5 -> "SEXTA"
-            6 -> "SABADO"
-            else -> "DOMINGO"
-        }
+        val diaSemana = when (data.dayOfWeek.ordinal) {
+            0 -> DiaSemana.SEGUNDA
+            1 -> DiaSemana.TERCA
+            2 -> DiaSemana.QUARTA
+            3 -> DiaSemana.QUINTA
+            4 -> DiaSemana.SEXTA
+            5 -> DiaSemana.SABADO
+            else -> DiaSemana.DOMINGO
+        }.name
         val duracao = _tiposAtendimento.value
             .firstOrNull { it.id == tipoAtendimentoId }
             ?.duracao
@@ -349,17 +400,15 @@ class AgendaViewModel(
             .toList()
 
         val agendaAtual = agendaEmEdicao()?.takeIf {
-            it.psicologoId == psicologoId && it.dataHoraInicio.substringBefore('T') == data.toString()
+            it.psicologoId == psicologoId && it.dataHoraInicio.dataIsoParte() == data.toString()
         }
         val inicioAtual = agendaAtual
             ?.dataHoraInicio
-            ?.substringAfter('T', "")
-            ?.take(5)
+            ?.horaCurtaIsoParte()
             ?.let(::horaEmMinutos)
         val fimAtual = agendaAtual
             ?.dataHoraFim
-            ?.substringAfter('T', "")
-            ?.take(5)
+            ?.horaCurtaIsoParte()
             ?.let(::horaEmMinutos)
         val horarioAtual = if (
             inicioAtual != null &&
@@ -397,9 +446,9 @@ class AgendaViewModel(
             )
         }
         val salaAtual = agendaEmEdicao()?.takeIf { agenda ->
-            agenda.dataHoraInicio.substringBefore('T') == data.toString() &&
-                agenda.dataHoraInicio.substringAfter('T', "").take(5) == horario.inicio &&
-                agenda.dataHoraFim.substringAfter('T', "").take(5) == horario.fim
+            agenda.dataHoraInicio.dataIsoParte() == data.toString() &&
+                agenda.dataHoraInicio.horaCurtaIsoParte() == horario.inicio &&
+                agenda.dataHoraFim.horaCurtaIsoParte() == horario.fim
         }?.let { agenda ->
             _salas.value.firstOrNull { sala ->
                 sala.id == agenda.salaId &&
@@ -441,12 +490,24 @@ class AgendaViewModel(
     fun salvar(onDisponibilidadeIndisponivel: () -> Unit = {}) {
         if (salvando) return
 
+        val pacienteSelecionado = pacienteId
+        val psicologoSelecionado = psicologoId
+        val tipoSelecionado = tipoAtendimentoId
+        val convenioSelecionado = convenioId
+        val salaSelecionada = salaId
+
+        erroPaciente = pacienteSelecionado == null
+        erroPsicologo = psicologoSelecionado == null
+        erroTipoAtendimento = tipoSelecionado == null
+        erroConvenio = convenioSelecionado == null
+        erroSala = salaSelecionada == null
+
         if (
-            pacienteId.value == null ||
-            psicologoId.value == null ||
-            tipoAtendimentoId.value == null ||
-            convenioId.value == null ||
-            salaId.value == null
+            pacienteSelecionado == null ||
+            psicologoSelecionado == null ||
+            tipoSelecionado == null ||
+            convenioSelecionado == null ||
+            salaSelecionada == null
         ) {
             mandarMensagem("Selecione paciente, psicólogo, atendimento, convênio e sala.")
             return
@@ -464,7 +525,7 @@ class AgendaViewModel(
         val data = dataAtendimento.valor.value.toLocalDateOrNull()
         val inicioMinutos = horaEmMinutos(horaInicio.valor.value)
         val fimMinutos = horaEmMinutos(horaFim.valor.value)
-        val tipoAtendimento = _tiposAtendimento.value.firstOrNull { it.id == tipoAtendimentoId.value }
+        val tipoAtendimento = _tiposAtendimento.value.firstOrNull { it.id == tipoSelecionado }
         val duracao = tipoAtendimento?.duracao?.let(::duracaoEmMinutos)
         val hoje = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
 
@@ -502,13 +563,13 @@ class AgendaViewModel(
 
                 val horariosValidos = buscarHorariosDisponiveis(
                     data,
-                    psicologoId.value!!,
-                    tipoAtendimentoId.value!!
+                    psicologoSelecionado,
+                    tipoSelecionado
                 )
                 if (horariosValidos.none { it.inicio == horaInicio.valor.value && it.fim == horaFim.valor.value }) {
                     horaInicio.limpar()
                     horaFim.limpar()
-                    salaId.value = null
+                    limparSelecaoSala()
                     onDisponibilidadeIndisponivel()
                     return@launch
                 }
@@ -517,8 +578,8 @@ class AgendaViewModel(
                     data,
                     HorarioAgendamento(horaInicio.valor.value, horaFim.valor.value)
                 )
-                if (salasValidas.none { it.id == salaId.value }) {
-                    salaId.value = null
+                if (salasValidas.none { it.id == salaSelecionada }) {
+                    limparSelecaoSala()
                     onDisponibilidadeIndisponivel()
                     return@launch
                 }
@@ -529,11 +590,11 @@ class AgendaViewModel(
 
                 val agenda = Agenda(
                     id = id.value.toLongOrNull(),
-                    pacienteId = pacienteId.value!!,
-                    psicologoId = psicologoId.value!!,
-                    salaId = salaId.value!!,
-                    tipoAtendimentoId = tipoAtendimentoId.value!!,
-                    convenioId = convenioId.value!!,
+                    pacienteId = pacienteSelecionado,
+                    psicologoId = psicologoSelecionado,
+                    salaId = salaSelecionada,
+                    tipoAtendimentoId = tipoSelecionado,
+                    convenioId = convenioSelecionado,
                     dataHoraInicio = inicioFormatado,
                     dataHoraFim = fimFormatado,
                     status = statusSelecionado,
@@ -600,63 +661,31 @@ class AgendaViewModel(
             salaId != null -> agendamento.salaId == salaId
             else -> false
         }
-        val inicioExistente = horaEmMinutos(agendamento.dataHoraInicio.substringAfter('T', "").take(5))
-        val fimExistente = horaEmMinutos(agendamento.dataHoraFim.substringAfter('T', "").take(5))
+        val inicioExistente = horaEmMinutos(agendamento.dataHoraInicio.horaCurtaIsoParte())
+        val fimExistente = horaEmMinutos(agendamento.dataHoraFim.horaCurtaIsoParte())
 
         agendamento.id?.toString() != id.value &&
             ocupaHorario &&
             mesmoRecurso &&
-            agendamento.dataHoraInicio.substringBefore('T') == data.toString() &&
+            agendamento.dataHoraInicio.dataIsoParte() == data.toString() &&
             inicioExistente != null &&
             fimExistente != null &&
             inicio < fimExistente &&
             fim > inicioExistente
     }
 
-    private fun horaEmMinutos(valor: String): Int? {
-        val partes = valor.take(5).split(":")
-        if (partes.size != 2) return null
-        val hora = partes[0].toIntOrNull() ?: return null
-        val minuto = partes[1].toIntOrNull() ?: return null
-        if (hora !in 0..23 || minuto !in 0..59) return null
-        return hora * 60 + minuto
-    }
-
-    private fun duracaoEmMinutos(valor: String): Int? {
-        val partes = valor.split(":")
-        if (partes.size != 2) return valor.toIntOrNull()
-        val hora = partes[0].toIntOrNull() ?: return null
-        val minuto = partes[1].take(2).toIntOrNull() ?: return null
-        if (hora < 0 || minuto !in 0..59) return null
-        return hora * 60 + minuto
-    }
-
-    private fun formatarHora(minutos: Int): String =
-        "${(minutos / 60).toString().padStart(2, '0')}:${(minutos % 60).toString().padStart(2, '0')}"
-
-    private fun String.toLocalDateOrNull(): LocalDate? {
-        val partes = if (contains('/')) split('/') else split('-')
-        if (partes.size != 3) return null
-        return runCatching {
-            if (contains('/')) {
-                LocalDate(partes[2].toInt(), partes[1].toInt(), partes[0].toInt())
-            } else {
-                LocalDate(partes[0].toInt(), partes[1].toInt(), partes[2].toInt())
-            }
-        }.getOrNull()
-    }
-
     fun limparCampos() {
-        pacienteId.value = null
-        psicologoId.value = null
-        salaId.value = null
-        tipoAtendimentoId.value = null
-        convenioId.value = null
+        pacienteId = null
+        psicologoId = null
+        salaId = null
+        tipoAtendimentoId = null
+        convenioId = null
 
-        pacienteIdValidado.limpar()
-        psicologoIdValidado.limpar()
-        tipoAtendimentoIdValidado.limpar()
-        convenioIdValidado.limpar()
+        erroPaciente = false
+        erroPsicologo = false
+        erroSala = false
+        erroTipoAtendimento = false
+        erroConvenio = false
 
         dataAtendimento.limpar()
         horaInicio.limpar()
@@ -694,31 +723,30 @@ class AgendaViewModel(
         }
         id.value = agenda.id?.toString() ?: ""
 
-        pacienteId.value = agenda.pacienteId
-        pacienteIdValidado.definir(agenda.pacienteId.toString())
+        pacienteId = agenda.pacienteId
+        erroPaciente = false
 
-        psicologoId.value = agenda.psicologoId
-        psicologoIdValidado.definir(agenda.psicologoId.toString())
+        psicologoId = agenda.psicologoId
+        erroPsicologo = false
 
-        salaId.value = agenda.salaId
+        salaId = agenda.salaId
+        erroSala = false
 
-        tipoAtendimentoId.value = agenda.tipoAtendimentoId
-        tipoAtendimentoIdValidado.definir(agenda.tipoAtendimentoId.toString())
+        tipoAtendimentoId = agenda.tipoAtendimentoId
+        erroTipoAtendimento = false
 
-        convenioId.value = agenda.convenioId
-        convenioIdValidado.definir(agenda.convenioId.toString())
+        convenioId = agenda.convenioId
+        erroConvenio = false
 
-        val partesDataHora = agenda.dataHoraInicio.split("T")
-        if (partesDataHora.size == 2) {
-            if (partesDataHora[0].split("-").size == 3) {
-                dataAtendimento.definir(formatarDataIsoParaBrasileira(partesDataHora[0]))
-            }
-            horaInicio.definir(partesDataHora[1].take(5))
+        val dataIso = agenda.dataHoraInicio.dataIsoParte()
+        val horaInicioIso = agenda.dataHoraInicio.horaCurtaIsoParte()
+        val horaFimIso = agenda.dataHoraFim.horaCurtaIsoParte()
+
+        if (dataIso.split("-").size == 3) {
+            dataAtendimento.definir(formatarDataIsoParaBrasileira(dataIso))
         }
-        val partesFim = agenda.dataHoraFim.split("T")
-        if (partesFim.size == 2) {
-            horaFim.definir(partesFim[1].take(5))
-        }
+        if (horaInicioIso.isNotEmpty()) horaInicio.definir(horaInicioIso)
+        if (horaFimIso.isNotEmpty()) horaFim.definir(horaFimIso)
 
         status.definir(agenda.status.name)
         observacoes.definir(agenda.observacoes ?: "")

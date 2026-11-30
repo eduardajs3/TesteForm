@@ -1,4 +1,4 @@
-package edu.front.psi.clin.ui.componentes
+package edu.front.psi.clin.ui.componentes.auth
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape

@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import edu.front.psi.clin.api.SessionManager
 import edu.front.psi.clin.model.Agenda
 import edu.front.psi.clin.model.enums.AgendaStatus
+import edu.front.psi.clin.model.enums.DiaSemana
 import edu.front.psi.clin.security.PermissoesAcesso
 import edu.front.psi.clin.security.RecursoSistema
 import edu.front.psi.clin.ui.componentes.AppDeleteModal
@@ -15,6 +16,8 @@ import edu.front.psi.clin.ui.componentes.CabecalhoTela
 import edu.front.psi.clin.ui.componentes.CampoDropdownPadrao
 import edu.front.psi.clin.ui.componentes.ItemDetalhe
 import edu.front.psi.clin.ui.componentes.ModalDetalhesBase
+import edu.front.psi.clin.ui.componentes.agenda.AgendaGradeSemanal
+import edu.front.psi.clin.ui.componentes.agenda.AgendaNavegacaoSemana
 import edu.front.psi.clin.ui.theme.TextoErro
 import edu.front.psi.clin.ui.theme.VerdeClinica
 import edu.front.psi.clin.ui.viewmodel.AgendaViewModel
@@ -93,34 +96,17 @@ fun AgendaListagem(
             horariosDisponiveisState.filter { it.ativo && it.psicologoId == psicologoObj?.id }
         }
 
-        val diaAtualSelecionado = dias.getOrNull(diaSelecionadoIndex)
-        val diaIsoAtual = diaAtualSelecionado?.let {
-            when (it.nomeDia.lowercase()) {
-                "seg" -> "SEGUNDA"
-                "ter" -> "TERCA"
-                "qua" -> "QUARTA"
-                "qui" -> "QUINTA"
-                "sex" -> "SEXTA"
-                "sáb", "sab" -> "SABADO"
-                else -> "DOMINGO"
-            }
+        val diaAtualEnum = dias.getOrNull(diaSelecionadoIndex)?.let {
+            DiaSemana.deValorApi(it.nomeDia)
         }
 
-        val temExpedienteNoDiaAtual = diaIsoAtual != null &&
-            horariosProfissional.any { it.diaSemana.equals(diaIsoAtual, ignoreCase = true) }
+        val temExpedienteNoDiaAtual = diaAtualEnum != null &&
+            horariosProfissional.any { DiaSemana.deValorApi(it.diaSemana) == diaAtualEnum }
 
         if (!temExpedienteNoDiaAtual && psicologoFiltroAtual != "Todos" && dias.isNotEmpty()) {
             val primeiroDiaValidoIndex = dias.indexOfFirst { dia ->
-                val iso = when (dia.nomeDia.lowercase()) {
-                    "seg" -> "SEGUNDA"
-                    "ter" -> "TERCA"
-                    "qua" -> "QUARTA"
-                    "qui" -> "QUINTA"
-                    "sex" -> "SEXTA"
-                    "sáb", "sab" -> "SABADO"
-                    else -> "DOMINGO"
-                }
-                horariosProfissional.any { it.diaSemana.equals(iso, ignoreCase = true) }
+                val diaEnum = DiaSemana.deValorApi(dia.nomeDia)
+                horariosProfissional.any { DiaSemana.deValorApi(it.diaSemana) == diaEnum }
             }
 
             if (primeiroDiaValidoIndex != -1) {

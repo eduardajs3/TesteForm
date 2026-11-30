@@ -1,4 +1,4 @@
-package edu.front.psi.clin.ui.screens.agenda
+package edu.front.psi.clin.ui.componentes.agenda
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -16,6 +16,7 @@ import edu.front.psi.clin.ui.componentes.BotaoPadrao
 import edu.front.psi.clin.ui.theme.*
 import edu.front.psi.clin.ui.viewmodel.AgendaViewModel
 import edu.front.psi.clin.ui.viewmodel.HorarioAgendamento
+import edu.front.psi.clin.utils.abreviacaoDia
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -95,7 +96,7 @@ internal fun EtapaDataHorarioAgenda(
                                             vm.dataAtendimento.definir(data.toString())
                                             vm.horaInicio.limpar()
                                             vm.horaFim.limpar()
-                                            vm.salaId.value = null
+                                            vm.limparSelecaoSala()
                                         }
                                 ) {
                                     Column(
@@ -103,7 +104,7 @@ internal fun EtapaDataHorarioAgenda(
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text(
-                                            text = nomeDia(data),
+                                            text = abreviacaoDia(data),
                                             color = if (selecionada) Branco else TextoPrincipal,
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Bold
@@ -158,7 +159,7 @@ internal fun EtapaDataHorarioAgenda(
                                             .clickable {
                                                 vm.horaInicio.definir(horario.inicio)
                                                 vm.horaFim.definir(horario.fim)
-                                                vm.salaId.value = null
+                                                vm.limparSelecaoSala()
                                             }
                                     ) {
                                         Text(
@@ -202,14 +203,4 @@ internal fun EtapaDataHorarioAgenda(
             modifier = Modifier.weight(1f)
         )
     }
-}
-
-private fun nomeDia(data: LocalDate): String = when (data.dayOfWeek.ordinal + 1) {
-    1 -> "Seg"
-    2 -> "Ter"
-    3 -> "Qua"
-    4 -> "Qui"
-    5 -> "Sex"
-    6 -> "Sáb"
-    else -> "Dom"
 }

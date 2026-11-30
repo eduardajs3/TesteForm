@@ -1,4 +1,4 @@
-package edu.front.psi.clin.ui.screens.agenda
+package edu.front.psi.clin.ui.componentes.agenda
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -51,11 +51,10 @@ internal fun EtapaDadosAtendimentoAgenda(
                 opcoes = pacientesDisponiveis.map { it.nome },
                 onOpcaoSelecionada = { nome ->
                     val sel = pacientesDisponiveis.firstOrNull { it.nome == nome }
-                    vm.pacienteId.value = sel?.id
-                    vm.pacienteIdValidado.definir(sel?.id?.toString().orEmpty())
+                    vm.selecionarPaciente(sel?.id)
                 },
-                isError = vm.pacienteIdValidado.temErro.value,
-                errorMessage = if (vm.pacienteIdValidado.temErro.value) "Campo obrigatório" else null
+                isError = vm.erroPaciente,
+                errorMessage = if (vm.erroPaciente) "Campo obrigatório" else null
             )
             CampoDropdownPadrao(
                 label = "Psicólogo *",
@@ -63,15 +62,14 @@ internal fun EtapaDadosAtendimentoAgenda(
                 opcoes = psicologosDisponiveis.map { it.nome },
                 onOpcaoSelecionada = { nome ->
                     val selecionado = psicologosDisponiveis.firstOrNull { it.nome == nome }
-                    vm.psicologoId.value = selecionado?.id
-                    vm.psicologoIdValidado.definir(selecionado?.id?.toString().orEmpty())
+                    vm.selecionarPsicologo(selecionado?.id)
                     vm.dataAtendimento.limpar()
                     vm.horaInicio.limpar()
                     vm.horaFim.limpar()
-                    vm.salaId.value = null
+                    vm.limparSelecaoSala()
                 },
-                isError = vm.psicologoIdValidado.temErro.value,
-                errorMessage = if (vm.psicologoIdValidado.temErro.value) "Campo obrigatório" else null
+                isError = vm.erroPsicologo,
+                errorMessage = if (vm.erroPsicologo) "Campo obrigatório" else null
             )
             CampoDropdownPadrao(
                 label = "Tipo de atendimento *",
@@ -81,15 +79,14 @@ internal fun EtapaDadosAtendimentoAgenda(
                     val selecionado = tiposDisponiveis.firstOrNull {
                         "${it.nome} (${it.modalidade.rotulo})" == selecao
                     }
-                    vm.tipoAtendimentoId.value = selecionado?.id
-                    vm.tipoAtendimentoIdValidado.definir(selecionado?.id?.toString().orEmpty())
+                    vm.selecionarTipoAtendimento(selecionado?.id)
                     vm.dataAtendimento.limpar()
                     vm.horaInicio.limpar()
                     vm.horaFim.limpar()
-                    vm.salaId.value = null
+                    vm.limparSelecaoSala()
                 },
-                isError = vm.tipoAtendimentoIdValidado.temErro.value,
-                errorMessage = if (vm.tipoAtendimentoIdValidado.temErro.value) "Campo obrigatório" else null
+                isError = vm.erroTipoAtendimento,
+                errorMessage = if (vm.erroTipoAtendimento) "Campo obrigatório" else null
             )
             CampoDropdownPadrao(
                 label = "Convênio *",
@@ -97,11 +94,10 @@ internal fun EtapaDadosAtendimentoAgenda(
                 opcoes = conveniosDisponiveis.map { it.nome },
                 onOpcaoSelecionada = { nome ->
                     val sel = conveniosDisponiveis.firstOrNull { it.nome == nome }
-                    vm.convenioId.value = sel?.id
-                    vm.convenioIdValidado.definir(sel?.id?.toString().orEmpty())
+                    vm.selecionarConvenio(sel?.id)
                 },
-                isError = vm.convenioIdValidado.temErro.value,
-                errorMessage = if (vm.convenioIdValidado.temErro.value) "Campo obrigatório" else null
+                isError = vm.erroConvenio,
+                errorMessage = if (vm.erroConvenio) "Campo obrigatório" else null
             )
         }
     }

@@ -1,4 +1,4 @@
-package edu.front.psi.clin.ui.screens.agenda
+package edu.front.psi.clin.ui.componentes.agenda
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -21,6 +21,7 @@ import edu.front.psi.clin.model.HorarioDisponivel
 import edu.front.psi.clin.model.Paciente
 import edu.front.psi.clin.model.Psicologo
 import edu.front.psi.clin.model.TipoAtendimento
+import edu.front.psi.clin.model.enums.DiaSemana
 import edu.front.psi.clin.ui.theme.*
 import edu.front.psi.clin.utils.DiaSemanaAgenda
 
@@ -45,16 +46,6 @@ internal fun AgendaGradeSemanal(
         diasDaSemana
     }
 
-    fun diaSemanaParaIso(nomeDia: String): String = when (nomeDia.lowercase()) {
-        "seg" -> "SEGUNDA"
-        "ter" -> "TERCA"
-        "qua" -> "QUARTA"
-        "qui" -> "QUINTA"
-        "sex" -> "SEXTA"
-        "sáb", "sab" -> "SABADO"
-        else -> "DOMINGO"
-    }
-
     val psicologoObj = psicologos.firstOrNull { it.nome == psicologoFiltro }
     val horariosDoProfissional = if (psicologoFiltro == "Todos") {
         horariosDisponiveis.filter { it.ativo }
@@ -71,8 +62,10 @@ internal fun AgendaGradeSemanal(
         ) {
             diasDaSemana.forEachIndexed { index, dia ->
                 val selecionado = index == diaSelecionadoIndex
-                val diaIso = diaSemanaParaIso(dia.nomeDia)
-                val temExpedienteNoDia = horariosDoProfissional.any { it.diaSemana.equals(diaIso, ignoreCase = true) }
+                val diaEnum = DiaSemana.deValorApi(dia.nomeDia)
+                val temExpedienteNoDia = horariosDoProfissional.any {
+                    DiaSemana.deValorApi(it.diaSemana) == diaEnum
+                }
 
                 Card(
                     shape = RoundedCornerShape(12.dp),
@@ -89,7 +82,7 @@ internal fun AgendaGradeSemanal(
                             if (temExpedienteNoDia || psicologoFiltro == "Todos") {
                                 Modifier.clickable { onSelecionarDia(index) }
                             } else {
-                                Modifier 
+                                Modifier
                             }
                         )
                 ) {
@@ -125,8 +118,10 @@ internal fun AgendaGradeSemanal(
             ) {
                 diasDaSemana.forEachIndexed { index, dia ->
                     val selecionado = index == diaSelecionadoIndex
-                    val diaIso = diaSemanaParaIso(dia.nomeDia)
-                    val temExpedienteNoDia = horariosDoProfissional.any { it.diaSemana.equals(diaIso, ignoreCase = true) }
+                    val diaEnum = DiaSemana.deValorApi(dia.nomeDia)
+                    val temExpedienteNoDia = horariosDoProfissional.any {
+                        DiaSemana.deValorApi(it.diaSemana) == diaEnum
+                    }
 
                     Card(
                         shape = RoundedCornerShape(12.dp),

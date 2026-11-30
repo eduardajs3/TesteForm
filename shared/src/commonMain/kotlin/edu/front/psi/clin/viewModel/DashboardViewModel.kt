@@ -15,6 +15,9 @@ import edu.front.psi.clin.model.Psicologo
 import edu.front.psi.clin.model.SalaAtendimento
 import edu.front.psi.clin.model.TipoAtendimento
 import edu.front.psi.clin.model.enums.AgendaStatus
+import edu.front.psi.clin.utils.dataIsoParte
+import edu.front.psi.clin.utils.horaCurtaIsoParte
+import edu.front.psi.clin.utils.toMinutos
 import frontpsiclinic.shared.generated.resources.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -132,7 +135,7 @@ class DashboardViewModel(
         val minutoAtual = agora.hour * 60 + agora.minute
         val consultasHoje = _agendamentos.value.filter {
             it.ativo &&
-                it.dataHoraInicio.substringBefore('T') == hoje &&
+                it.dataHoraInicio.dataIsoParte() == hoje &&
                 it.status != AgendaStatus.CANCELADO
         }
         val consultasVisiveis = consultasHoje
@@ -142,8 +145,8 @@ class DashboardViewModel(
             }
             .mapNotNull { agenda ->
                 val id = agenda.id ?: return@mapNotNull null
-                val inicio = agenda.dataHoraInicio.substringAfter('T', "").take(5)
-                val fim = agenda.dataHoraFim.substringAfter('T', "").take(5)
+                val inicio = agenda.dataHoraInicio.horaCurtaIsoParte()
+                val fim = agenda.dataHoraFim.horaCurtaIsoParte()
                 val minutoFim = fim.toMinutos()
                 if (minutoFim != null && minutoFim <= minutoAtual) return@mapNotNull null
 
@@ -168,10 +171,10 @@ class DashboardViewModel(
             .filter { agenda ->
                 agenda.status != AgendaStatus.REALIZADO &&
                     agenda.status != AgendaStatus.FALTOU &&
-                    agenda.dataHoraInicio.substringBefore('T') == hoje &&
-                    agenda.dataHoraInicio.substringAfter('T', "").take(5).toMinutos()
+                    agenda.dataHoraInicio.dataIsoParte() == hoje &&
+                    agenda.dataHoraInicio.horaCurtaIsoParte().toMinutos()
                         ?.let { it <= minutoAtual } == true &&
-                    agenda.dataHoraFim.substringAfter('T', "").take(5).toMinutos()
+                    agenda.dataHoraFim.horaCurtaIsoParte().toMinutos()
                         ?.let { minutoAtual < it } == true
             }
             .map { it.salaId }
@@ -223,13 +226,4 @@ class DashboardViewModel(
     private fun Agenda.tipoAtendimentoNome(): String =
         _tiposAtendimento.value.firstOrNull { it.id == tipoAtendimentoId }?.nome
             ?: "Atendimento"
-
-    private fun String.toMinutos(): Int? {
-        val partes = split(':')
-        if (partes.size < 2) return null
-        val hora = partes[0].toIntOrNull() ?: return null
-        val minuto = partes[1].take(2).toIntOrNull() ?: return null
-        if (hora !in 0..23 || minuto !in 0..59) return null
-        return hora * 60 + minuto
-    }
 }

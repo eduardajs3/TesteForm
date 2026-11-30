@@ -16,20 +16,22 @@ enum class DiaSemana(
     SABADO(7, "Sábado");
 
     companion object {
-        fun deValorApi(valor: String): DiaSemana =
-            entries.firstOrNull {
-                it.name.equals(valor.trim(), ignoreCase = true) ||
-                    it.rotulo.equals(valor.trim(), ignoreCase = true)
-            } ?: when (valor.trim().uppercase()) {
-                "1" -> DOMINGO
-                "2" -> SEGUNDA
-                "3" -> TERCA
-                "4" -> QUARTA
-                "5" -> QUINTA
-                "6" -> SEXTA
-                "7" -> SABADO
+        fun deValorApi(valor: String): DiaSemana {
+            val limpo = valor.trim()
+            return entries.firstOrNull {
+                it.name.equals(limpo, ignoreCase = true) ||
+                    it.rotulo.equals(limpo, ignoreCase = true)
+            } ?: when (limpo.lowercase()) {
+                "1", "dom", "domingo" -> DOMINGO
+                "2", "seg", "segunda", "segunda-feira" -> SEGUNDA
+                "3", "ter", "terca", "terça", "terca-feira", "terça-feira" -> TERCA
+                "4", "qua", "quarta", "quarta-feira" -> QUARTA
+                "5", "qui", "quinta", "quinta-feira" -> QUINTA
+                "6", "sex", "sexta", "sexta-feira" -> SEXTA
+                "7", "sab", "sáb", "sabado", "sábado" -> SABADO
                 else -> SEGUNDA
             }
+        }
 
         fun deNumero(numero: Int): DiaSemana =
             entries.firstOrNull { it.num == numero } ?: SEGUNDA

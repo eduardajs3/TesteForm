@@ -1,4 +1,4 @@
-package edu.front.psi.clin.ui.screens.agenda
+package edu.front.psi.clin.ui.componentes.agenda
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable

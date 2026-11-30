@@ -1,4 +1,4 @@
-package edu.front.psi.clin.ui.componentes
+package edu.front.psi.clin.ui.componentes.auth
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*

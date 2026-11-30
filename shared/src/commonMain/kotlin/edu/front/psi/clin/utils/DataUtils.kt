@@ -1,8 +1,33 @@
 package edu.front.psi.clin.utils
 
+import edu.front.psi.clin.model.enums.DiaSemana
+import kotlinx.datetime.LocalDate
+
+fun abreviacaoDia(data: LocalDate): String {
+    val diaEnum = when (data.dayOfWeek.ordinal) {
+        0 -> DiaSemana.SEGUNDA
+        1 -> DiaSemana.TERCA
+        2 -> DiaSemana.QUARTA
+        3 -> DiaSemana.QUINTA
+        4 -> DiaSemana.SEXTA
+        5 -> DiaSemana.SABADO
+        else -> DiaSemana.DOMINGO
+    }
+    return diaEnum.rotulo.substringBefore("-").take(3)
+}
+
 fun String.dataIsoParte(): String = substringBefore('T')
 
 fun String.horaCurtaIsoParte(): String = substringAfter('T', "").take(5)
+
+fun String.toMinutos(): Int? {
+    val partes = take(5).split(':')
+    if (partes.size != 2) return null
+    val hora = partes[0].toIntOrNull() ?: return null
+    val minuto = partes[1].toIntOrNull() ?: return null
+    if (hora !in 0..23 || minuto !in 0..59) return null
+    return hora * 60 + minuto
+}
 
 fun formatarDataBrasileiraParaIso(data: String): String {
     val partes = data.split("/")

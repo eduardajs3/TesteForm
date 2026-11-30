@@ -17,8 +17,12 @@ import androidx.compose.ui.unit.dp
 import edu.front.psi.clin.model.*
 import edu.front.psi.clin.navigation.AgendaRotas
 import edu.front.psi.clin.ui.componentes.LayoutFormularioBase
+import edu.front.psi.clin.ui.componentes.agenda.EtapaDadosAtendimentoAgenda
+import edu.front.psi.clin.ui.componentes.agenda.EtapaDataHorarioAgenda
+import edu.front.psi.clin.ui.componentes.agenda.EtapaSalaRevisaoAgenda
 import edu.front.psi.clin.ui.theme.*
 import edu.front.psi.clin.ui.viewmodel.AgendaViewModel
+import edu.front.psi.clin.utils.toLocalDateOrNull
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -45,51 +49,57 @@ fun AgendaFormulario(
     val tiposDisponiveis = tipos.filter { it.ativo }
     val conveniosDisponiveis = convenios.filter { it.ativo }
 
+    val pacienteIdAtual = vm.pacienteId
+    val psicologoIdAtual = vm.psicologoId
+    val tipoAtendimentoIdAtual = vm.tipoAtendimentoId
+    val convenioIdAtual = vm.convenioId
+    val salaIdAtual = vm.salaId
+
     val pacienteSelecionado = pacientes.firstOrNull {
-        it.id == vm.pacienteId.value
+        it.id == pacienteIdAtual
     }
     val psicologoSelecionado = psicologos.firstOrNull {
-        it.id == vm.psicologoId.value
+        it.id == psicologoIdAtual
     }
     val tipoSelecionado = tipos.firstOrNull {
-        it.id == vm.tipoAtendimentoId.value
+        it.id == tipoAtendimentoIdAtual
     }
     val convenioSelecionado = convenios.firstOrNull {
-        it.id == vm.convenioId.value
+        it.id == convenioIdAtual
     }
 
-    val datasDisponiveis = if (vm.psicologoId.value != null && vm.tipoAtendimentoId.value != null) {
-        vm.diasDisponiveis(vm.psicologoId.value!!, vm.tipoAtendimentoId.value!!)
+    val datasDisponiveis = if (psicologoIdAtual != null && tipoAtendimentoIdAtual != null) {
+        vm.diasDisponiveis(psicologoIdAtual, tipoAtendimentoIdAtual)
     } else {
         emptyList()
     }
-    
-    val dataSelecionada = parseDataAgenda(vm.dataAtendimento.valor.value)
+
+    val dataSelecionada = vm.dataAtendimento.valor.value.toLocalDateOrNull()
     val horariosDisponiveis = if (
         dataSelecionada != null &&
-        vm.psicologoId.value != null &&
-        vm.tipoAtendimentoId.value != null
+        psicologoIdAtual != null &&
+        tipoAtendimentoIdAtual != null
     ) {
         vm.buscarHorariosDisponiveis(
             dataSelecionada,
-            vm.psicologoId.value!!,
-            vm.tipoAtendimentoId.value!!
+            psicologoIdAtual,
+            tipoAtendimentoIdAtual
         )
     } else {
         emptyList()
     }
-    
+
     val horarioSelecionado = horariosDisponiveis.firstOrNull {
         it.inicio == vm.horaInicio.valor.value && it.fim == vm.horaFim.valor.value
     }
-    
+
     val salasDisponiveis = if (dataSelecionada != null && horarioSelecionado != null) {
         vm.salasDisponiveis(dataSelecionada, horarioSelecionado)
     } else {
         emptyList()
     }
-    
-    val salaSelecionada = salas.firstOrNull { it.id == vm.salaId.value }
+
+    val salaSelecionada = salas.firstOrNull { it.id == salaIdAtual }
 
     Box(modifier = Modifier.padding(innerPadding)) {
         LayoutFormularioBase(
@@ -100,7 +110,6 @@ fun AgendaFormulario(
                 vm.backStack.add(AgendaRotas.Listagem)
             }
         ) {
-           
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -179,13 +188,11 @@ fun AgendaFormulario(
                     convenioSelecionado = convenioSelecionado,
                     onAvancar = {
                         if (
-                            vm.pacienteId.value == null ||
-                            vm.psicologoId.value == null ||
-                            vm.tipoAtendimentoId.value == null ||
-                            vm.convenioId.value == null
+                            vm.pacienteId != null &&
+                            vm.psicologoId != null &&
+                            vm.tipoAtendimentoId != null &&
+                            vm.convenioId != null
                         ) {
-                            
-                        } else {
                             vm.atualizarDisponibilidade()
                             etapa = 2
                         }
@@ -226,16 +233,4 @@ fun AgendaFormulario(
             }
         }
     }
-}
-
-private fun parseDataAgenda(valor: String): LocalDate? {
-    if (valor.isBlank()) return null
-    return runCatching {
-        if (valor.contains('/')) {
-            val partes = valor.split('/')
-            LocalDate(partes[2].toInt(), partes[1].toInt(), partes[0].toInt())
-        } else {
-            LocalDate.parse(valor)
-        }
-    }.getOrNull()
 }

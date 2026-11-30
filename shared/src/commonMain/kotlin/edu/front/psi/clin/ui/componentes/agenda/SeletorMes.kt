@@ -1,5 +1,4 @@
-
-package edu.front.psi.clin.ui.screens.agenda
+package edu.front.psi.clin.ui.componentes.agenda
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*

@@ -1,4 +1,4 @@
-package edu.front.psi.clin.ui.screens.agenda
+package edu.front.psi.clin.ui.componentes.agenda
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -57,11 +57,10 @@ internal fun EtapaSalaRevisaoAgenda(
                 valorSelecionado = salaSelecionada?.rotuloParaSelecao().orEmpty(),
                 opcoes = salasPorOpcao.keys.toList(),
                 onOpcaoSelecionada = { opcao ->
-                    vm.salaId.value = salasPorOpcao[opcao]?.id
-                    vm.salaIdValidado.definir(vm.salaId.value?.toString().orEmpty())
+                    vm.selecionarSala(salasPorOpcao[opcao]?.id)
                 },
-                isError = vm.salaIdValidado.temErro.value,
-                errorMessage = if (vm.salaIdValidado.temErro.value) "Campo obrigatório" else null
+                isError = vm.erroSala,
+                errorMessage = if (vm.erroSala) "Campo obrigatório" else null
             )
             if (horarioSelecionado == null || salasDisponiveis.isEmpty()) {
                 Text(
@@ -183,6 +182,7 @@ internal fun EtapaSalaRevisaoAgenda(
         )
     }
 }
+
 private fun SalaAtendimento.rotuloParaSelecao(): String =
     if (recursosDisponiveis.isEmpty()) {
         nome
