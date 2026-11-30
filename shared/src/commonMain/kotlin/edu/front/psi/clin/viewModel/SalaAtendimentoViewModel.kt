@@ -35,7 +35,6 @@ class SalaAtendimentoViewModel(
             try {
                 _salas.value = salaApi.carregar()
             } catch (e: Exception) {
-                mandarMensagem(e.mensagemParaUsuario("Erro ao carregar salas do servidor"))
             }
         }
     }

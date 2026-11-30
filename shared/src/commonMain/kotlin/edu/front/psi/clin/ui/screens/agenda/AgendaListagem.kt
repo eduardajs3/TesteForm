@@ -33,6 +33,7 @@ import frontpsiclinic.shared.generated.resources.edit_square_24px
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
+import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Clock
@@ -74,7 +75,7 @@ fun AgendaListagem(
     val segundaAtualState = remember {
         val diaDaSemanaOrdinal = hoje.dayOfWeek.ordinal // 0 = Segunda, ..., 6 = Domingo
         val segunda = hoje.minus(diaDaSemanaOrdinal, DateTimeUnit.DAY)
-        DataSimples(segunda.day, segunda.monthNumber, segunda.year)
+        DataSimples(segunda.day, segunda.month.number, segunda.year)
     }
     var segundaAtual by remember { mutableStateOf(segundaAtualState) }
 

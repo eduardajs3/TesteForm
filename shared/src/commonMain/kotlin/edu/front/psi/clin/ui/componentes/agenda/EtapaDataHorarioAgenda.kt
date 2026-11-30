@@ -19,6 +19,7 @@ import edu.front.psi.clin.ui.viewmodel.HorarioAgendamento
 import edu.front.psi.clin.utils.abreviacaoDia
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -110,7 +111,7 @@ internal fun EtapaDataHorarioAgenda(
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "${data.day.toString().padStart(2, '0')}/${data.monthNumber.toString().padStart(2, '0')}",
+                                            text = "${data.day.toString().padStart(2, '0')}/${data.month.number.toString().padStart(2, '0')}",
                                             color = if (selecionada) Branco else TextoSecundario,
                                             style = MaterialTheme.typography.labelSmall
                                         )

@@ -482,11 +482,9 @@ class AgendaViewModel(
             val fimBloqueio = bloqueio.dataHoraFim
             bloqueio.ativo &&
                 bloqueio.psicologoId == psicologoId &&
-                inicioBloqueio != null && fimBloqueio != null &&
                 inicioAgendamento < fimBloqueio && fimAgendamento > inicioBloqueio
         }
     }
-
     fun salvar(onDisponibilidadeIndisponivel: () -> Unit = {}) {
         if (salvando) return
 
@@ -742,7 +740,7 @@ class AgendaViewModel(
         val horaInicioIso = agenda.dataHoraInicio.horaCurtaIsoParte()
         val horaFimIso = agenda.dataHoraFim.horaCurtaIsoParte()
 
-        if (dataIso.split("-").size == 3) {
+        if (dataIso.isNotEmpty()) {
             dataAtendimento.definir(formatarDataIsoParaBrasileira(dataIso))
         }
         if (horaInicioIso.isNotEmpty()) horaInicio.definir(horaInicioIso)

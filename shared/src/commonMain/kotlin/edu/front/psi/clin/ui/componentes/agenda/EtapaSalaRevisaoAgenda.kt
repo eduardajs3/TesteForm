@@ -18,6 +18,7 @@ import edu.front.psi.clin.ui.theme.*
 import edu.front.psi.clin.ui.viewmodel.AgendaViewModel
 import edu.front.psi.clin.ui.viewmodel.HorarioAgendamento
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.number
 
 @Composable
 internal fun EtapaSalaRevisaoAgenda(
@@ -137,7 +138,7 @@ internal fun EtapaSalaRevisaoAgenda(
                 ItemDetalhe(
                     rotulo = "Data",
                     valor = dataSelecionada?.let {
-                        "${it.day.toString().padStart(2, '0')}/${it.monthNumber.toString().padStart(2, '0')}/${it.year}"
+                        "${it.day.toString().padStart(2, '0')}/${it.month.number.toString().padStart(2, '0')}/${it.year}"
                     }
                 )
                 ItemDetalhe(
