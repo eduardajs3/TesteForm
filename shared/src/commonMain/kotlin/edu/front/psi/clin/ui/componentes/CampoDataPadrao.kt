@@ -107,10 +107,10 @@ fun CampoDataPadrao(
         }
         val anoMinimo = limiteMinimoMillis?.let {
             Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date.year
-        } ?: Int.MIN_VALUE
+        } ?: 1900
         val anoMaximo = limiteMaximoMillis?.let {
             Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date.year
-        } ?: Int.MAX_VALUE
+        } ?: 2100
         val selectableDates = remember(limiteMinimoMillis, limiteMaximoMillis) {
             object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
