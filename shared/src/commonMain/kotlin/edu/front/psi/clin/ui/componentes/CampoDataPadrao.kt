@@ -30,6 +30,8 @@ fun CampoDataPadrao(
     onValueChange: (String) -> Unit,
     label: String,
     obrigatorio: Boolean = false,
+    limiteMinimoMillis: Long? = null,
+    limiteMaximoMillis: Long? = null,
     isError: Boolean = false,
     errorMessage: String? = null,
     modifier: Modifier = Modifier
@@ -103,7 +105,29 @@ fun CampoDataPadrao(
                 data.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
             }.getOrNull()
         }
-        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = dataInicialMillis)
+        val anoMinimo = limiteMinimoMillis?.let {
+            Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date.year
+        } ?: Int.MIN_VALUE
+        val anoMaximo = limiteMaximoMillis?.let {
+            Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date.year
+        } ?: Int.MAX_VALUE
+        val selectableDates = remember(limiteMinimoMillis, limiteMaximoMillis) {
+            object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val dataValida = limiteMinimoMillis?.let { utcTimeMillis >= it } != false
+                    val dataValidaMaxima = limiteMaximoMillis?.let { utcTimeMillis <= it } != false
+                    return dataValida && dataValidaMaxima
+                }
+
+                override fun isSelectableYear(year: Int): Boolean =
+                    year in anoMinimo..anoMaximo
+            }
+        }
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = dataInicialMillis,
+            yearRange = anoMinimo..anoMaximo,
+            selectableDates = selectableDates
+        )
 
         DatePickerDialog(
             onDismissRequest = { mostrarPicker = false },

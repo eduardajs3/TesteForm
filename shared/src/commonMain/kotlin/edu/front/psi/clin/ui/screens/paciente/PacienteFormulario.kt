@@ -12,6 +12,12 @@ import edu.front.psi.clin.ui.componentes.CampoTextoPadrao
 import edu.front.psi.clin.ui.componentes.CampoDropdownPadrao
 import edu.front.psi.clin.ui.componentes.LayoutFormularioBase
 import edu.front.psi.clin.ui.viewmodel.PacienteViewModel
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 @Composable
 fun PacienteFormulario(
@@ -22,6 +28,11 @@ fun PacienteFormulario(
     val salvando = vm.salvando
     val statusOpcoes = listOf("Ativo", "Inativo")
     val statusExibicao = if (vm.ativo.valor.value == "true" || vm.ativo.valor.value.isEmpty()) "Ativo" else "Inativo"
+
+    val hoje = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val limiteMinimo = hoje.minus(120, DateTimeUnit.YEAR)
+    val limiteMinimoMillis = limiteMinimo.atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+    val limiteMaximoMillis = hoje.minus(1, DateTimeUnit.DAY).atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()
 
     Box(modifier = Modifier.padding(innerPadding)) {
         LayoutFormularioBase(
@@ -57,7 +68,9 @@ fun PacienteFormulario(
                 label = "Data de nascimento",
                 obrigatorio = true,
                 isError = vm.dataNascimento.temErro.value,
-                errorMessage = if (vm.dataNascimento.temErro.value) "Campo obrigatório" else null
+                errorMessage = if (vm.dataNascimento.temErro.value) "Campo obrigatório" else null,
+                limiteMinimoMillis = limiteMinimoMillis,
+                limiteMaximoMillis = limiteMaximoMillis
             )
 
             CampoTextoPadrao(

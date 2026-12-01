@@ -17,6 +17,12 @@ import edu.front.psi.clin.utils.formatarDataBrasileiraParaIso
 import edu.front.psi.clin.utils.formatarDataIsoParaBrasileira
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 class PacienteViewModel(
     private val mandarMensagem: (String) -> Unit
@@ -62,7 +68,26 @@ class PacienteViewModel(
     val id = mutableStateOf("")
     val nome = CampoValidado()
     val cpf = CampoValidado(formatador = { MaskUtils.aplicarMascaraCpf(it) })
-    val dataNascimento = CampoValidado()
+    val dataNascimento = CampoValidado(
+        validadorExtra = { texto ->
+            val data = try {
+                if (texto.matches(Regex("\\d{2}/\\d{2}/\\d{4}"))) {
+                    val (dia, mes, ano) = texto.split("/").map(String::toInt)
+                    LocalDate(ano, mes, dia)
+                } else {
+                    LocalDate.parse(texto.substringBefore('T'))
+                }
+            } catch (_: Exception) {
+                null
+            }
+
+            val hoje = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            val limiteMinimo = hoje.minus(120, DateTimeUnit.YEAR)
+            val limiteMaximo = hoje.minus(1, DateTimeUnit.DAY)
+            data != null && data in limiteMinimo..limiteMaximo
+        },
+        mensagemErroPersonalizada = "Data deve estar entre há 120 anos e ontem"
+    )
 
     val email = CampoValidado(
         validadorExtra = { MaskUtils.validarEmail(it) },
