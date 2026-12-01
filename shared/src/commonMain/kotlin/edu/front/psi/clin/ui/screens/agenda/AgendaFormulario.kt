@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import edu.front.psi.clin.model.*
 import edu.front.psi.clin.navigation.AgendaRotas
+import edu.front.psi.clin.ui.componentes.BotaoPadrao
 import edu.front.psi.clin.ui.componentes.LayoutFormularioBase
 import edu.front.psi.clin.ui.componentes.agenda.EtapaDadosAtendimentoAgenda
 import edu.front.psi.clin.ui.componentes.agenda.EtapaDataHorarioAgenda
@@ -229,6 +230,19 @@ fun AgendaFormulario(
                     onAgendar = {
                         vm.salvar { etapa = 2 }
                     }
+                )
+            }
+
+            if (!isEdicao && !vm.salvando) {
+                Spacer(Modifier.height(12.dp))
+                BotaoPadrao(
+                    texto = "Limpar Campos",
+                    onClick = {
+                        vm.limparCampos()
+                        etapa = 1
+                    },
+                    containerColor = CinzaFundoBotao,
+                    contentColor = CinzaTextoBotao
                 )
             }
         }

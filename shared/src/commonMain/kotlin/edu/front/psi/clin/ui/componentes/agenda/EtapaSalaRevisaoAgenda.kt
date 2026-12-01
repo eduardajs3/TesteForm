@@ -107,7 +107,7 @@ internal fun EtapaSalaRevisaoAgenda(
             Text("Voltar")
         }
         BotaoPadrao(
-            texto = if (isEdicao) "Salvar alterações" else "Agendar",
+            texto = if (isEdicao) "Salvar alterações" else "Gravar",
             onClick = {
                 if (vm.validarSalaEHorario(salasDisponiveis, horarioSelecionado)) {
                     exibirConfirmacao = true
@@ -168,7 +168,7 @@ internal fun EtapaSalaRevisaoAgenda(
                         Text("Revisar")
                     }
                     BotaoPadrao(
-                        texto = if (isEdicao) "Salvar alterações" else "Agendar",
+                        texto = if (isEdicao) "Salvar alterações" else "Confirmar",
                         onClick = {
                             if (vm.validarSalaEHorario(salasDisponiveis, horarioSelecionado)) {
                                 exibirConfirmacao = false
