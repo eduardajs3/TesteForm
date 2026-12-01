@@ -42,6 +42,7 @@ fun NotificacaoFlutuante(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .navigationBarsPadding()
             .padding(24.dp),
         contentAlignment = Alignment.BottomEnd
     ) {
