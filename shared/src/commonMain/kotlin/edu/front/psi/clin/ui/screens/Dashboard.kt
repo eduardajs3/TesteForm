@@ -22,6 +22,7 @@ import edu.front.psi.clin.ui.componentes.dashboard.CardMetrica
 import edu.front.psi.clin.ui.theme.*
 import edu.front.psi.clin.ui.viewmodel.DashboardViewModel
 import frontpsiclinic.shared.generated.resources.*
+import kotlinx.coroutines.delay
 
 @Composable
 fun DashboardTela(
@@ -32,6 +33,10 @@ fun DashboardTela(
 ) {
     LaunchedEffect(vm) {
         vm.carregarDados()
+        while (true) {
+            delay(120_000L)
+            vm.carregarDados()
+        }
     }
 
     val role = SessionManager.role
