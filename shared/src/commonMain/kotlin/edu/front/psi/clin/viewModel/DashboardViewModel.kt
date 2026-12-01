@@ -19,6 +19,7 @@ import edu.front.psi.clin.utils.dataIsoParte
 import edu.front.psi.clin.utils.horaCurtaIsoParte
 import edu.front.psi.clin.utils.toMinutos
 import frontpsiclinic.shared.generated.resources.*
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -68,6 +69,7 @@ class DashboardViewModel(
     private val _consultas = MutableStateFlow<List<ConsultaHojeItem>>(emptyList())
     private val _carregando = MutableStateFlow(false)
     val carregando: StateFlow<Boolean> = _carregando.asStateFlow()
+    private var carregamentoDados: Job? = null
 
     private val _filtroStatus = MutableStateFlow("Todas")
     val filtroStatus: StateFlow<String> = _filtroStatus.asStateFlow()
@@ -83,7 +85,9 @@ class DashboardViewModel(
         )
 
     fun carregarDados() {
-        viewModelScope.launch {
+        if (carregamentoDados?.isActive == true) return
+
+        carregamentoDados = viewModelScope.launch {
             _carregando.value = true
             try {
                 val agendamentos = agendaApi.carregar()
@@ -102,6 +106,7 @@ class DashboardViewModel(
                 mandarMensagem(e.mensagemParaUsuario("Erro ao carregar dados do dashboard"))
             } finally {
                 _carregando.value = false
+                carregamentoDados = null
             }
         }
     }
