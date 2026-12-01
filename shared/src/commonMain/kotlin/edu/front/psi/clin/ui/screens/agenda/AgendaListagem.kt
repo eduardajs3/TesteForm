@@ -259,17 +259,32 @@ fun AgendaListagem(
         }
 
         agendamentoSelecionado?.let { agendamento ->
-            val pacienteNome = pacientes.firstOrNull { it.id == agendamento.pacienteId }?.nome ?: "-"
-            val psicologoNome = psicologos.firstOrNull { it.id == agendamento.psicologoId }?.nome ?: "-"
-            val salaSelecionada = salas.firstOrNull { it.id == agendamento.salaId }
-            val salaNome = salaSelecionada?.nome ?: "-"
-            val recursosSala = salaSelecionada?.recursosDisponiveis
-                ?.takeIf { it.isNotEmpty() }
+            val pacienteNome = agendamento.pacienteNome
+                ?: pacientes.firstOrNull { it.id == agendamento.pacienteId }?.nome
+                ?: "Não informado"
+            val psicologoNome = agendamento.psicologoNome
+                ?: psicologos.firstOrNull { it.id == agendamento.psicologoId }?.nome
+                ?: "Não informado"
+            val salaNome = agendamento.salaNome
+                ?: salas.firstOrNull { it.id == agendamento.salaId }?.nome
+                ?: "Não informado"
+            val recursosSala = agendamento.salaRecursosDisponiveis
+                .takeIf { it.isNotEmpty() }
                 ?.joinToString()
+                ?: salas.firstOrNull { it.id == agendamento.salaId }?.recursosDisponiveis
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.joinToString()
                 ?: "Nenhum"
             val tipoAtendimento = tiposAtendimento.firstOrNull { it.id == agendamento.tipoAtendimentoId }
-            val tipoNome = tipoAtendimento?.nome ?: "-"
-            val convenioNome = convenios.firstOrNull { it.id == agendamento.convenioId }?.nome ?: "-"
+            val tipoNome = agendamento.tipoAtendimentoNome ?: tipoAtendimento?.nome ?: "Não informado"
+            val modalidadeNome = agendamento.tipoAtendimentoModalidade
+                ?.let { modalidade -> tipoAtendimento?.modalidade?.takeIf { it.name == modalidade }?.rotulo }
+                ?: tipoAtendimento?.modalidade?.rotulo
+                ?: agendamento.tipoAtendimentoModalidade
+                ?: "Não informado"
+            val convenioNome = agendamento.convenioNome
+                ?: convenios.firstOrNull { it.id == agendamento.convenioId }?.nome
+                ?: "Não informado"
 
             ModalDetalhesBase(
                 titulo = "Detalhes do Agendamento",
@@ -280,7 +295,7 @@ fun AgendaListagem(
                     ItemDetalhe(rotulo = "Sala", valor = salaNome)
                     ItemDetalhe(rotulo = "Recursos disponíveis", valor = recursosSala)
                     ItemDetalhe(rotulo = "Tipo de Atendimento", valor = tipoNome)
-                    ItemDetalhe(rotulo = "Modalidade", valor = tipoAtendimento?.modalidade?.rotulo ?: "-")
+                    ItemDetalhe(rotulo = "Modalidade", valor = modalidadeNome)
                     ItemDetalhe(rotulo = "Convênio", valor = convenioNome)
                     ItemDetalhe(
                         rotulo = "Data",

@@ -15,5 +15,12 @@ data class Agenda(
     val dataHoraFim: String,
     val status: AgendaStatus,
     val observacoes: String? = null,
-    val ativo: Boolean
+    val ativo: Boolean,
+    val pacienteNome: String? = null,
+    val psicologoNome: String? = null,
+    val salaNome: String? = null,
+    val salaRecursosDisponiveis: List<String> = emptyList(),
+    val tipoAtendimentoNome: String? = null,
+    val tipoAtendimentoModalidade: String? = null,
+    val convenioNome: String? = null,
 )
