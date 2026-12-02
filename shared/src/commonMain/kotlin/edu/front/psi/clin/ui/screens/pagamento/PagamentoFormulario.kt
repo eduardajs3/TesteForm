@@ -59,11 +59,20 @@ fun PagamentoFormulario(
 
     val formaPagamentoOpcoes = listOf("PIX", "DINHEIRO", "CARTAO_CREDITO", "CARTAO_DEBITO", "BOLETO")
 
-    val pacienteAtualNome = pacientesLista.firstOrNull { it.id == pacienteIdSelecionado }?.nome ?: ""
-    val convenioAtualNome = conveniosLista.firstOrNull { it.id == convenioIdSelecionado }?.nome ?: ""
-    val agendaAtualDescricao = agendasLista.firstOrNull { it.id == agendaIdSelecionado }
+    val pacienteAtualNome = pacientesLista.firstOrNull { it.id == pacienteIdSelecionado }?.nome
+        ?: agendaAtual?.pacienteNome
+        ?: ""
+    val convenioAtualNome = conveniosLista.firstOrNull { it.id == convenioIdSelecionado }?.nome
+        ?: agendaAtual?.convenioNome
+        ?: ""
+    val agendaAtualDescricao = agendaAtual
         ?.let { "Agenda #${it.id} - ${formatarDataHoraIsoParaBrasileira(it.dataHoraInicio)}" }
         ?: ""
+    val agendaOpcoes = agendasParaSelecionar.mapNotNull { agenda ->
+        agenda.id?.let { id ->
+            id to "Agenda #$id - ${formatarDataHoraIsoParaBrasileira(agenda.dataHoraInicio)}"
+        }
+    }
 
     Box(modifier = Modifier.padding(innerPadding)) {
         LayoutFormularioBase(
@@ -77,12 +86,12 @@ fun PagamentoFormulario(
             CampoDropdownPadrao(
                 label = "Agenda / Consulta *",
                 valorSelecionado = agendaAtualDescricao,
-                opcoes = agendasParaSelecionar.map {
-                    "Agenda #${it.id} - ${formatarDataHoraIsoParaBrasileira(it.dataHoraInicio)}"
-                },
+                opcoes = agendaOpcoes.map { it.second },
                 onOpcaoSelecionada = { selecao ->
-                    val idStr = selecao.substringAfter("#").substringBefore(" -")
-                    val agendaEscolhida = agendasLista.firstOrNull { it.id.toString() == idStr }
+                    val agendaIdSelecionada = agendaOpcoes.firstOrNull {
+                        it.second == selecao
+                    }?.first
+                    val agendaEscolhida = agendasLista.firstOrNull { it.id == agendaIdSelecionada }
                     vm.selecionarAgenda(agendaEscolhida)
                 },
                 isError = vm.erroAgenda,

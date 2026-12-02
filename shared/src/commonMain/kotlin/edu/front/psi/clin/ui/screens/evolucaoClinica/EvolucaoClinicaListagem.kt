@@ -80,6 +80,7 @@ fun EvolucaoClinicaListagem(
                     CardExpansivelBase(
                         tituloTopo = formatarDataIsoParaBrasileira(item.dataRegistro),
                         tituloPrincipal = item.descricao.orEmpty(),
+                        tituloSecundario = "Psicólogo(a): $psicologoNome",
                         isExpandido = isExpansivel,
                         onClickToggle = {
                             itemExpandidoId = if (isExpansivel) null else item.id
@@ -87,7 +88,6 @@ fun EvolucaoClinicaListagem(
                         onEditarClick = { vm.editar(item) },
                         onExcluirClick = { itemParaExcluir = item }
                     ) {
-                        LinhaDetalheCard(rotulo = "Psicólogo(a): ", valor = psicologoNome)
                         LinhaDetalheCard(rotulo = "Sessão / Agenda: ", valor = agendaDescricao)
 
                         Row(

@@ -32,6 +32,7 @@ import org.jetbrains.compose.resources.painterResource
 fun CardExpansivelBase(
     tituloTopo: String,
     tituloPrincipal: String,
+    tituloSecundario: String? = null,
     isExpandido: Boolean,
     onClickToggle: () -> Unit,
     onEditarClick: () -> Unit = {},
@@ -92,45 +93,58 @@ fun CardExpansivelBase(
                         style = MaterialTheme.typography.titleMedium,
                         color = TextoPrincipal
                     )
+                    tituloSecundario?.let { texto ->
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = texto,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextoSecundario
+                        )
+                    }
                 }
 
-                if (isExpandido) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     if (mostrarAcoes) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        IconButton(
+                            onClick = onEditarClick,
+                            modifier = Modifier.size(32.dp)
                         ) {
-                            IconButton(
-                                onClick = onEditarClick,
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.edit_square_24px),
-                                    contentDescription = "Editar",
-                                    tint = VerdeClinica,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            IconButton(
-                                onClick = onExcluirClick,
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.delete_24px),
-                                    contentDescription = "Excluir",
-                                    tint = TextoErro,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
+                            Icon(
+                                painter = painterResource(Res.drawable.edit_square_24px),
+                                contentDescription = "Editar",
+                                tint = VerdeClinica,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        IconButton(
+                            onClick = onExcluirClick,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.delete_24px),
+                                contentDescription = "Excluir",
+                                tint = TextoErro,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                     }
-                } else {
-                    Icon(
-                        painter = painterResource(Res.drawable.keyboard_arrow_down),
-                        contentDescription = "Expandir",
-                        tint = TextoPrincipal,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    IconButton(
+                        onClick = onClickToggle,
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(
+                                if (isExpandido) Res.drawable.keyboard_arrow_up
+                                else Res.drawable.keyboard_arrow_down
+                            ),
+                            contentDescription = if (isExpandido) "Recolher" else "Expandir",
+                            tint = TextoPrincipal,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
             }
 
