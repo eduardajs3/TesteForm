@@ -1,121 +1,181 @@
-# PsiClin
+# PsiClin Frontend
 
-Aplicação multiplataforma para gerenciamento de uma clínica de psicologia, desenvolvida pela equipe PsiClin, da turma de Desenvolvimento de Software Multiplataforma (DSM) da Fatec Itaquera.
+Cliente multiplataforma do PsiClin desenvolvido em Kotlin Multiplatform e Compose Multiplatform.
 
-## Repositório
+## Stack
 
-https://github.com/eduardajs3/TesteForm
+- Kotlin 2.4.20
+- Compose Multiplatform 1.12.1
+- Material 3 1.12.0-alpha03
+- Android Gradle Plugin 9.1.1
+- Kotlin Wrappers 2026.9.3
+- Ktor 3.0.3
+- Kotlin Serialization 1.7.3/1.9.0
+- Kotlinx Coroutines 1.11.0
+- Kotlinx DateTime 0.7.1
+- Navigation 3 1.1.1
+- Gradle 9.5.1
 
-## Integrantes e responsabilidades
+## Plataformas
 
-| Usuário GitHub | Integrante | Entidades/CRUDs |
-| --- | --- | --- |
-| `agostinho58` | Agostinho Benigno Monteiro Gutierrez | Agenda e Bloqueio de Agenda |
-| `Dalvinha75` | Lindalva Carlos da Silva | Prontuário e Sala de Atendimento |
-| `Eduardajs3` | Eduarda Josileide da Silva | Paciente, Horário Disponível e Pagamento |
-| `Hush9K` | Afonso Rocha Sprocatti | Funcionário, Convênio e Evolução Clínica |
-| `westes.mso` | Westes Mesquita da Silva Oliveira | Psicólogo, Recepcionista e Tipo de Atendimento; contribuições gerais em autenticação, configuração e documentação |
+- Android: API 24+
+- Desktop: JVM
+- Web: JavaScript
+- Web: WebAssembly
 
-## Sobre a aplicação
+## Funcionalidades
 
-O PsiClin reúne em uma única aplicação recursos para organizar a rotina de uma clínica de psicologia: cadastro de pacientes e profissionais, agenda e disponibilidade, salas, convênios, pagamentos, prontuários e evoluções clínicas. A solução centraliza esses dados e oferece operações de criação, consulta, edição e exclusão, além de navegação entre os módulos e controle de acesso por perfil.
+- login com JWT;
+- telas de cadastro e consulta;
+- dashboard;
+- agenda e bloqueios;
+- pacientes;
+- psicólogos;
+- recepcionistas;
+- funcionários;
+- convênios;
+- horários disponíveis;
+- salas de atendimento;
+- tipos de atendimento;
+- prontuários;
+- evoluções clínicas;
+- pagamentos;
+- navegação entre módulos;
+- comunicação com o backend via Ktor.
 
-O cliente autentica o usuário por uma API REST e utiliza um token JWT nas chamadas protegidas. O projeto contém os aplicativos cliente; o código do servidor/backend não faz parte deste repositório e precisa estar disponível separadamente.
+## Estrutura
 
-## Tecnologias
-
-- Kotlin Multiplatform e Kotlin
-- Compose Multiplatform e Material 3
-- Ktor Client para comunicação HTTP/REST
-- Kotlin Serialization e kotlinx-datetime
-- Navigation 3
-- Gradle
-- Alvos do cliente: Android, desktop/JVM, JavaScript para navegador e WebAssembly
-
-## Arquitetura e organização
-
-O código de interface e regras do cliente é compartilhado pelo módulo `shared`. As camadas estão organizadas por responsabilidade dentro do código Kotlin:
-
-| Camada/responsabilidade | Pasta |
-| --- | --- |
-| Modelos de domínio e enums | `shared/src/commonMain/kotlin/edu/front/psi/clin/model/` |
-| Acesso a dados e integração com API REST (inclui autenticação e sessão) | `shared/src/commonMain/kotlin/edu/front/psi/clin/api/` |
-| Estado e lógica de apresentação dos módulos | `shared/src/commonMain/kotlin/edu/front/psi/clin/viewModel/` |
-| Telas de formulário, listagem e autenticação | `shared/src/commonMain/kotlin/edu/front/psi/clin/ui/screens/` |
-| Componentes reutilizáveis da interface | `shared/src/commonMain/kotlin/edu/front/psi/clin/ui/componentes/` |
-| Rotas e navegação | `shared/src/commonMain/kotlin/edu/front/psi/clin/navigation/` |
-| Regras de autorização por perfil | `shared/src/commonMain/kotlin/edu/front/psi/clin/security/` |
-| Tema e estilos | `shared/src/commonMain/kotlin/edu/front/psi/clin/ui/theme/` |
-
-O projeto não possui uma camada de backend implementada neste repositório. Os módulos de entrada por plataforma são:
-
-| Plataforma | Pasta |
-| --- | --- |
-| Android | `androidApp/src/main/` |
-| Desktop | `desktopApp/src/main/` |
-| Web (JavaScript/WebAssembly) | `webApp/src/webMain/` |
-
-A configuração da URL da API é lida de `.env` ou, se esse arquivo não existir, de `.env.example`. O Gradle gera a configuração Kotlin durante o build por meio do código em `buildSrc/`.
-
-## Entidades e CRUDs
-
-O cliente contém 13 modelos: `Agenda`, `BloqueioAgenda`, `Convenio`, `EvolucaoClinica`, `Funcionario`, `HorarioDisponivel`, `Paciente`, `Pagamento`, `Prontuario`, `Psicologo`, `Recepcionista`, `SalaAtendimento` e `TipoAtendimento`. Cada modelo possui pelo menos cinco campos incluindo o identificador, com tipos como `String`, `Boolean`, `Int` e `Double`.
-
-Para cada entidade há uma classe de integração com a API REST no módulo `api/` (por exemplo, `PacienteAPI`) e um ViewModel no módulo `viewModel/`. Essas classes cumprem o papel de repositório remoto: implementam leitura, criação, atualização e exclusão com `GET`, `POST`, `PUT` e `DELETE`. Os nomes não usam literalmente `RepositorioRemoto`.
-
-Cada CRUD possui telas próprias de listagem e formulário em `ui/screens/<entidade>/`. As listagens apresentam os dados e ações de editar/excluir; o formulário permite gravar e limpar os campos ao criar. O layout visual não precisa ser um card para oferecer essas funcionalidades.
-
-## Instalação, configuração, execução e acesso
-
-### Pré-requisitos
-
-- Git
-- JDK 21 (o Gradle Wrapper está configurado para usar essa versão)
-- Android Studio e Android SDK, caso deseje executar no Android
-- Uma instância acessível do backend REST compatível com os endpoints utilizados pelo cliente
-
-### Obter o projeto e configurar a API
-
-No PowerShell:
-
-```powershell
-git clone https://github.com/eduardajs3/TesteForm.git
-cd TesteForm
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```text
+TesteForm/
+├── shared/        código Compose, modelos, view models e APIs compartilhadas
+├── androidApp/    aplicação Android
+├── desktopApp/   aplicação Desktop
+├── webApp/       aplicação Web JS/Wasm
+├── buildSrc/     geração da configuração da URL da API
+└── docs/         documentação adicional
 ```
 
-Edite `.env` e ajuste `API_BASE_URL` para a URL base do backend, sem acrescentar o caminho de um endpoint. O valor versionado em `.env.example` é `http://localhost:8080`. Não coloque senhas, chaves privadas ou outros segredos nesse arquivo. A URL é incorporada ao aplicativo durante a compilação; depois de alterá-la, execute novamente o build.
+O código compartilhado fica em:
 
-O backend precisa estar em execução e aceitar as rotas e os formatos esperados pelo cliente. Para o login, o cliente envia `POST /auth/signin` com `email` e `senha`, e espera receber `token` e `role` na resposta. Emuladores Android normalmente precisam acessar o host da máquina por `http://10.0.2.2:8080` em vez de `localhost`; em um dispositivo físico, use um endereço alcançável na rede local. Para o cliente web, configure também o CORS no backend.
+```text
+shared/src/commonMain/kotlin/edu/front/psi/clin/
+├── api/           clientes REST e gerenciamento de sessão
+├── model/         modelos serializáveis
+├── view/          telas Compose
+├── viewModel/     estado e regras da interface
+└── navigation/    rotas
+```
 
-### Executar no desktop
+## Pré-requisitos
+
+- JDK 21 recomendado;
+- Android Studio, quando usar Android;
+- Android SDK 37;
+- navegador moderno para a versão Web;
+- backend do PsiClin em execução ou URL publicada;
+
+## Configuração da API
+
+O frontend gera a constante `ApiConfig.BASE_URL` durante o build.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Conteúdo recomendado:
+
+```properties
+API_BASE_URL=http://localhost:8080
+```
+
+Para usar o backend publicado:
+
+```properties
+API_BASE_URL=https://<host-da-api>
+```
+
+Precedência:
+
+1. `.env`;
+2. `.env.example`, caso `.env` não exista.
+
+Uma URL válida deve usar `http://` ou `https://`. Barras finais são removidas automaticamente.
+
+Os clientes REST usam o token JWT armazenado em `SessionManager` no header `Authorization: Bearer <token>`.
+
+## Executar no Desktop
 
 ```powershell
 .\gradlew.bat :desktopApp:run
 ```
 
-O aplicativo abre em uma janela desktop.
+## Executar na Web
 
-### Executar no navegador
-
-Para o alvo JavaScript:
+JavaScript:
 
 ```powershell
 .\gradlew.bat :webApp:jsBrowserDevelopmentRun
 ```
 
-O Gradle inicia o servidor de desenvolvimento e informa no terminal o endereço local para abrir no navegador. O projeto também configura um alvo WebAssembly.
+WebAssembly:
 
-### Executar no Android
+```powershell
+.\gradlew.bat :webApp:wasmJsBrowserDevelopmentRun
+```
 
-Abra a raiz do projeto no Android Studio, aguarde a sincronização do Gradle e execute a configuração `androidApp` em um emulador ou dispositivo conectado. Para apenas gerar o APK debug pela linha de comando:
+Abra o endereço informado pelo Gradle no navegador.
+
+## Executar no Android
+
+Conecte um dispositivo ou abra um emulador no Android Studio:
 
 ```powershell
 .\gradlew.bat :androidApp:assembleDebug
 ```
 
-### Testes
+O arquivo final é copiado para:
+
+```text
+androidApp/build/outputs/PsiClin/PsiClin.apk
+```
+
+Você também pode abrir o projeto no Android Studio e executar o módulo `androidApp`.
+
+## Build Desktop distribuível
+
+Com Compose Desktop, pacotes nativos podem ser gerados por tarefas do Gradle. Consulte as tarefas disponíveis com:
 
 ```powershell
-.\gradlew.bat :shared:allTests
+.\gradlew.bat tasks --all
 ```
+
+O nome do pacote configurado é `PsiClin`, versão `1.0.0`.
+
+## APIs consumidas
+
+| Classe | Recursos REST |
+|---|---|
+| `AgendaAPI` | `/agendas` |
+| `BloqueioAgendaAPI` | `/bloqueios-agenda` |
+| `ConvenioAPI` | `/convenios` |
+| `EvolucaoClinicaAPI` | `/evolucoes-clinicas` |
+| `FuncionarioAPI` | `/funcionarios` |
+| `HorarioDisponivelAPI` | `/horarios-disponiveis` |
+| `PacienteAPI` | `/pacientes` |
+| `PagamentoAPI` | `/pagamentos` |
+| `ProntuarioAPI` | `/prontuarios` |
+| `PsicologoAPI` | `/psicologos` |
+| `RecepcionistaAPI` | `/recepcionistas` |
+| `SalaAtendimentoAPI` | `/salas-atendimento` |
+| `TipoAtendimentoAPI` | `/tipos-atendimento` |
+
+## Autenticação no cliente
+
+`AuthAPI.login` chama `POST /auth/signin`. A resposta fornece token e perfil, armazenados em `SessionManager`.
+
+O cliente salva apenas o estado da sessão necessário para os requests autenticados. Erros HTTP são convertidos em mensagens pelas classes de API antes de serem exibidos na interface.
+
+## Documentação complementar
+
+- [Explicação do login JWT e da URL da API](./docs/explicacao-login-jwt-e-url-api.md)
+- [Backend](../PsiClin-Backend/README.md)
